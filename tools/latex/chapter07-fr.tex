@@ -1,0 +1,136 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=14pt,headsep=9pt,footskip=19pt]{geometry}
+\usepackage{xcolor,amsmath,booktabs,array,enumitem,titlesec,fancyhdr,lastpage,tikz,hyperref}
+\definecolor{navy}{HTML}{162B44}\definecolor{accent}{HTML}{007A3B}\definecolor{pale}{HTML}{F2F4F3}\definecolor{rulegray}{HTML}{C4CCD2}
+\hypersetup{hidelinks,pdftitle={Stratégies DFS, BFS et BEST},pdfauthor={Branch and Bound}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt,topsep=4pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{16.2}{19}\selectfont}{\thesection.}{.65em}{}[\vspace{3pt}\titlerule]
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\fontsize{13.5}{16}\selectfont}{\thesubsection.}{.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{10.3}{12}\selectfont BRANCH AND BOUND\quad |\quad Recherche opérationnelle}
+\fancyhead[R]{\sffamily\fontsize{10.3}{12}\selectfont Optimisation entière}
+\fancyfoot[L]{\sffamily\fontsize{10.3}{12}\selectfont Chapitre 07\quad |\quad Support de cours}
+\fancyfoot[R]{\sffamily\fontsize{10.3}{12}\selectfont Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{.5pt}\renewcommand{\footrulewidth}{.5pt}
+\newcommand{\note}[2]{\par\smallskip\noindent\fcolorbox{rulegray}{pale}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textsf{\textbf{\color{navy}#1.}} #2}}\par\smallskip}
+\newcommand{\model}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\newcommand{\cover}{\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{16.2}{19}\selectfont,text=navy] at (65.2,66) {BRANCH AND \textcolor{accent}{BOUND}};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont] at (530.1,71) {SUPPORT PÉDAGOGIQUE};
+\draw[navy,line width=.65pt] (65.2,111)--(530.1,111);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.5}{16}\selectfont,text=accent] at (65.2,118) {RECHERCHE OPÉRATIONNELLE};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{45}{52}\selectfont,text=navy] at (65.2,264) {Chapitre 07};
+\node[anchor=north west,inner sep=0pt,text width=465pt,font=\sffamily\bfseries\fontsize{23.4}{28}\selectfont,text=navy] at (65.2,339) {Stratégies DFS, BFS et BEST};
+\draw[accent,line width=1.4pt] (65.2,405)--(150,405);
+\node[anchor=north west,inner sep=0pt,font=\fontsize{14.3}{17}\selectfont] at (65.2,440) {Cours, méthodes et exercices d’application corrigés};
+\draw[rulegray,fill=pale,line width=.5pt] (65.2,500) rectangle (530.1,568);
+\node[font=\fontsize{14.3}{17}\selectfont] at (297.6,534) {$\displaystyle \operatorname{opt} Z=\sum_{j=1}^n c_jx_j,\qquad x_j\in\mathbb{Z}_+$};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (65.2,739) {COLLECTION OPTIMISATION ENTIÈRE};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (530.1,739) {CHAPITRE 07 / 9};
+\draw[navy,line width=.65pt] (65.2,774)--(530.1,774);
+\end{scope}\end{tikzpicture}\null\newpage}
+
+\begin{document}\cover
+
+\tableofcontents
+
+\vspace{12pt}
+
+\note{Convention commune}{Les variables du solveur sont non négatives. BI et BS encadrent l’optimum.}
+
+\newpage
+
+\section{Objectifs et notions fondamentales}
+
+
+L’ordre de sélection des nœuds modifie le parcours de l’arbre, les ressources utilisées et la vitesse de découverte des solutions.
+
+
+
+Comparer les stratégies sans confondre ordre de visite et validité du résultat.
+
+\begin{center}\begin{minipage}{.9\linewidth}\centering DFS : pile (LIFO)\par BFS : file (FIFO)\par BEST : meilleure borne disponible\end{minipage}\end{center}
+
+\section{DFS : parcours en profondeur}
+
+
+Une pile stocke les nœuds actifs : le dernier ajouté est le premier extrait (LIFO). Si on empile P2 puis P1, P1 est traité avant P2 ; ses enfants peuvent être traités immédiatement. Avec des enfants insérés dans l’ordre approprié, le parcours est P0,P1,P3,P4,P2. Cette stratégie peut limiter la mémoire et découvrir rapidement une solution profonde. Elle peut aussi consacrer beaucoup de temps à une branche peu prometteuse.
+
+\section{BFS : parcours en largeur}
+
+
+Une file traite le premier nœud ajouté en premier (FIFO). Pour P0, puis P1 et P2, puis P3 et P4 issus de P1, la visite est P0,P1,P2,P3,P4. BFS explore les niveaux successifs. Le nombre de nœuds stockés peut croître fortement si l’arbre est large. L’ordre de génération des frères détermine leur ordre de visite.
+
+\newpage
+
+\section{BEST : meilleure borne}
+
+
+En MAX, choisir la plus grande borne supérieure disponible ; en MIN, choisir la plus petite borne inférieure disponible. Si A,B,C ont en MAX des bornes 24,27,25, BEST choisit B. Une borne héritée d’un parent reste optimiste, mais peut être moins précise qu’une relaxation déjà résolue. La priorité n’est pas la valeur de la meilleure solution entière du nœud, qui n’est pas forcément connue. En cas d’égalité, appliquer une règle stable, par exemple l’ordre d’insertion.
+
+\section{Comparer sur un même problème}
+
+
+Les trois stratégies utilisent les mêmes tests d’intégralité et d’élagage ; seules leurs priorités diffèrent. Pour comparer équitablement, utiliser les mêmes coefficients, tolérances, limites et heuristiques, puis relever le nombre de nœuds, la durée, la meilleure valeur réalisable, les bornes finales et le statut. Un résultat interrompu ne doit pas être comparé comme un optimum certifié. Aucun parcours ne domine tous les autres : la structure des problèmes détermine les performances.
+
+\newpage
+
+\section{Exercices d’application}
+
+
+\subsection{Exercice 1}
+
+
+Les nœuds A, B, C sont actifs dans cet ordre, de profondeurs 1, 2, 2 et de bornes supérieures 14, 16, 15. Quel nœud choisir en MAX ?
+
+\subsection{Exercice 2}
+
+
+Avec les mêmes valeurs considérées comme bornes inférieures en MIN, quel nœud BEST choisit-il ?
+
+\subsection{Exercice 3}
+
+
+La racine crée A puis B, A crée C puis D ; les enfants sont toujours insérés dans cet ordre. Donner le parcours DFS (pile), BFS (file), sans élagage.
+
+\newpage
+
+\section{Corrigés détaillés}
+
+
+\subsection{Exercice 1}
+
+
+1. Lire l’ordre d’insertion A,B,C.
+
+2. BFS extrait A, le plus ancien.
+
+3. DFS extrait C, le dernier empilé.
+
+4. BEST en MAX extrait B car 16 est la meilleure borne supérieure.
+
+\subsection{Exercice 2}
+
+
+A, dont la borne inférieure 14 est la plus petite. Il ne faut pas choisir automatiquement la borne numérique la plus élevée.
+
+\subsection{Exercice 3}
+
+
+DFS avec pile LIFO : racine, B, A, D, C. BFS : racine, A, B, C, D. Le résultat optimal ne dépend pas de l’ordre lorsque la recherche exacte se termine ; le nombre de nœuds explorés peut varier avec l’incumbent.
+
+\section*{Références bibliographiques}
+
+\addcontentsline{toc}{section}{Références bibliographiques}
+
+LESLOUS, UMMTO, M1 ISI, \textit{Chapitre 1 : Optimisation en nombres entiers}, pp. 1--11. Exercices complémentaires et corrections numériques : adaptation pédagogique de la plateforme.
+
+\end{document}

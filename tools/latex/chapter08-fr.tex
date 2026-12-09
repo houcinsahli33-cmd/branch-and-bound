@@ -1,0 +1,168 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=14pt,headsep=9pt,footskip=19pt]{geometry}
+\usepackage{xcolor,amsmath,booktabs,array,enumitem,titlesec,fancyhdr,lastpage,tikz,hyperref}
+\definecolor{navy}{HTML}{162B44}\definecolor{accent}{HTML}{007A3B}\definecolor{pale}{HTML}{F2F4F3}\definecolor{rulegray}{HTML}{C4CCD2}
+\hypersetup{hidelinks,pdftitle={Résolution complète : MAX et MIN},pdfauthor={Branch and Bound}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt,topsep=4pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{16.2}{19}\selectfont}{\thesection.}{.65em}{}[\vspace{3pt}\titlerule]
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\fontsize{13.5}{16}\selectfont}{\thesubsection.}{.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{10.3}{12}\selectfont BRANCH AND BOUND\quad |\quad Recherche opérationnelle}
+\fancyhead[R]{\sffamily\fontsize{10.3}{12}\selectfont Optimisation entière}
+\fancyfoot[L]{\sffamily\fontsize{10.3}{12}\selectfont Chapitre 08\quad |\quad Support de cours}
+\fancyfoot[R]{\sffamily\fontsize{10.3}{12}\selectfont Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{.5pt}\renewcommand{\footrulewidth}{.5pt}
+\newcommand{\note}[2]{\par\smallskip\noindent\fcolorbox{rulegray}{pale}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textsf{\textbf{\color{navy}#1.}} #2}}\par\smallskip}
+\newcommand{\model}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\newcommand{\cover}{\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{16.2}{19}\selectfont,text=navy] at (65.2,66) {BRANCH AND \textcolor{accent}{BOUND}};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont] at (530.1,71) {SUPPORT PÉDAGOGIQUE};
+\draw[navy,line width=.65pt] (65.2,111)--(530.1,111);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.5}{16}\selectfont,text=accent] at (65.2,118) {RECHERCHE OPÉRATIONNELLE};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{45}{52}\selectfont,text=navy] at (65.2,264) {Chapitre 08};
+\node[anchor=north west,inner sep=0pt,text width=465pt,font=\sffamily\bfseries\fontsize{23.4}{28}\selectfont,text=navy] at (65.2,339) {Résolution complète : MAX et MIN};
+\draw[accent,line width=1.4pt] (65.2,405)--(150,405);
+\node[anchor=north west,inner sep=0pt,font=\fontsize{14.3}{17}\selectfont] at (65.2,440) {Cours, méthodes et exercices d’application corrigés};
+\draw[rulegray,fill=pale,line width=.5pt] (65.2,500) rectangle (530.1,568);
+\node[font=\fontsize{14.3}{17}\selectfont] at (297.6,534) {$\displaystyle \operatorname{opt} Z=\sum_{j=1}^n c_jx_j,\qquad x_j\in\mathbb{Z}_+$};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (65.2,739) {COLLECTION OPTIMISATION ENTIÈRE};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (530.1,739) {CHAPITRE 08 / 9};
+\draw[navy,line width=.65pt] (65.2,774)--(530.1,774);
+\end{scope}\end{tikzpicture}\null\newpage}
+
+\begin{document}\cover
+
+\tableofcontents
+
+\vspace{12pt}
+
+\note{Convention commune}{Les variables du solveur sont non négatives. BI et BS encadrent l’optimum.}
+
+\newpage
+
+\section{Objectifs et notions fondamentales}
+
+
+Le déroulement complet combine relaxation, séparation, mise à jour des bornes et élagage jusqu’à la preuve d’optimalité.
+
+
+
+Reproduire un arbre complet et savoir adapter les règles au sens MIN.
+
+\begin{center}\begin{minipage}{.9\linewidth}\centering MAX : Z = 5$x_1$ + 4$x_2$\par $x_1$+$x_2$ $\le$ 5\par 10$x_1$+6$x_2$ $\le$ 45\par $x_1$,$x_2$ $\ge$ 0, entiers\end{minipage}\end{center}
+
+\section{Résoudre la relaxation par le simplexe}
+
+
+L’énoncé du support §§1.4–1.5 est max Z=5$x_1$+4$x_2$, $x_1$+$x_2$$\le$5, 10$x_1$+6$x_2$$\le$45, $x_1$,$x_2$ entiers non négatifs. Introduire $s_1$,$s_2$$\ge$0. La ligne Z initiale contient $-$5,$-$4,0,0, avec la convention $Z_j$$-$$C_j$. $x_1$ entre car $-$5 est le plus négatif. Rapports : 5/1=5 et 45/10=4,5 ; $s_2$ sort. Diviser la ligne pivot par 10, puis annuler la colonne $x_1$ ailleurs. $x_2$ entre ensuite (coefficient $-$1) ; rapports (1/2)/(2/5)=5/4 et (9/2)/(3/5)=15/2 : $s_1$ sort. Le tableau final donne $x_1$=15/4, $x_2$=5/4, Z=95/4. Les trois tableaux sont reproduits plus bas.
+
+\section{Parcours complet en maximisation}
+
+
+P0 : solution fractionnaire, BS=95/4. Séparer $x_1$ en $\le$3 et $\ge$4. P1 : $x_1$=3, $x_2$=2, Z=23 ; puisque $x_1$$\le$3 et $x_1$+$x_2$$\le$5, Z=4($x_1$+$x_2$)+$x_1$$\le$23 ; le point atteint cette borne et respecte la seconde contrainte. BI=23. P2 : $x_1$$\ge$4 ; la seconde contrainte donne Z$\le$30$-$(5/3)$x_1$$\le$70/3, atteint en (4,5/6). Séparer $x_2$$\le$0 ou $x_2$$\ge$1. P3 : $x_2$=0, $x_1$=9/2, Z=45/2, élagué par borne. P4 : irréalisable (46>45). Toutes les branches sont fermées, BI=BS=23.
+
+\newpage
+
+\section{Complément : minimisation}
+
+
+Min Z=$x_1$+$x_2$, 2$x_1$+$x_2$$\ge$3, $x_1$,$x_2$ entiers non négatifs. La relaxation donne (3/2,0), BI=3/2, car 2($x_1$+$x_2$)$\ge$3. Branche $x_1$$\ge$2 : (2,0) atteint Z=2, BS=2. Branche $x_1$$\le$1 : $x_1$+$x_2$$\ge$3$-$$x_1$$\ge$2 ; (1,1) atteint cette borne. Les deux points sont optimaux, Z=2. En MIN, on élague si la borne inférieure du nœud est au moins égale à BS. On ne réutilise pas le sens des comparaisons de MAX.
+
+\begin{center}\begin{tikzpicture}[level distance=16mm,every node/.style={draw=accent,rounded corners=2pt,align=center,font=\small,inner sep=5pt},level 1/.style={sibling distance=65mm},level 2/.style={sibling distance=38mm},edge from parent/.style={draw,->,gray!80}]
+\node {$P_0$\\$Z=95/4$} child {node {$P_1$\\$Z=23$} edge from parent node[left,draw=none]{$x_1\le3$}} child {node {$P_2$\\$Z=70/3$} child {node {$P_3$\\$Z=45/2$} edge from parent node[left,draw=none]{$x_2\le0$}} child {node {$P_4$\\$\varnothing$} edge from parent node[right,draw=none]{$x_2\ge1$}} edge from parent node[right,draw=none]{$x_1\ge4$}};
+\end{tikzpicture}\end{center}
+
+Figure 1. Arbre du problème de référence, sans resserrement anticipé.
+
+\section{Vérification et correction du polycopié}
+
+
+Pour (3,2), $x_1$+$x_2$=5 et 10$x_1$+6$x_2$=42, donc les écarts sont 0 et 3. Z=15+8=23. Le polycopié annonce 13 et des valeurs intermédiaires incompatibles avec ses propres coefficients. Ici, l’énoncé et la démarche de séparation-évaluation sont conservés, mais les calculs sont rectifiés et justifiés. L’arbre illustré correspond à une résolution pédagogique sans resserrement par intégralité de Z : une implémentation peut prouver 23 plus tôt, en utilisant $\lfloor$23,75$\rfloor$=23 après avoir trouvé (3,2).
+
+\newpage
+
+\section{Tableaux du simplexe de la relaxation}
+
+
+\subsection{Tableau 0}
+
+\begin{center}\begin{tabular}{rrrrrr}\toprule Base & $x_1$ & $x_2$ & $s_1$ & $s_2$ & $b$\\\midrule
+$s_1$ & 1 & 1 & 1 & 0 & 5\\
+$s_2$ & 10 & 6 & 0 & 1 & 45\\
+Z & $-$5 & $-$4 & 0 & 0 & 0\\\bottomrule\end{tabular}\end{center}
+
+\subsection{Tableau 1}
+
+\begin{center}\begin{tabular}{rrrrrr}\toprule Base & $x_1$ & $x_2$ & $s_1$ & $s_2$ & $b$\\\midrule
+$s_1$ & 0 & 2/5 & 1 & $-$1/10 & 1/2\\
+$x_1$ & 1 & 3/5 & 0 & 1/10 & 9/2\\
+Z & 0 & $-$1 & 0 & 1/2 & 45/2\\\bottomrule\end{tabular}\end{center}
+
+\subsection{Tableau 2}
+
+\begin{center}\begin{tabular}{rrrrrr}\toprule Base & $x_1$ & $x_2$ & $s_1$ & $s_2$ & $b$\\\midrule
+$x_2$ & 0 & 1 & 5/2 & $-$1/4 & 5/4\\
+$x_1$ & 1 & 0 & $-$3/2 & 1/4 & 15/4\\
+Z & 0 & 0 & 5/2 & 1/4 & 95/4\\\bottomrule\end{tabular}\end{center}
+
+\newpage
+
+\section{Exercices d’application}
+
+
+\subsection{Exercice 1}
+
+
+Vérifier la solution entière de l’exemple de référence et les écarts aux contraintes.
+
+\subsection{Exercice 2}
+
+
+Pour le complément MIN, pourquoi une valeur strictement inférieure à 2 est-elle impossible ?
+
+\subsection{Exercice 3}
+
+
+Minimiser $Z=2x+y$ sous $3x+2y\ge7$, $x,y\in\mathbb Z_+$. Donner une borne relaxée, une solution réalisable et une preuve d’optimalité.
+
+\newpage
+
+\section{Corrigés détaillés}
+
+
+\subsection{Exercice 1}
+
+
+1. Vérifier $x_1$=3 et $x_2$=2 : deux entiers non négatifs.
+
+2. Contrainte 1 : 3+2=5, écart 0.
+
+3. Contrainte 2 : 10$\times$3+6$\times$2=42, écart 45$-$42=3.
+
+4. Objectif : 5$\times$3+4$\times$2=23. L’optimum est prouvé par l’arbre corrigé ou par le resserrement de la borne entière.
+
+\subsection{Exercice 2}
+
+
+La relaxation donne BI=1,5. Comme $x_1$+$x_2$ est entier, toute valeur admissible est au moins 2. Le point (2,0) atteint 2.
+
+\subsection{Exercice 3}
+
+
+Pour tout point réalisable, $2(2x+y)\ge3x+2y\ge7$, donc $Z\ge3.5$. Le point continu $(0,3.5)$ atteint la borne. En entier, $Z\ge4$ ; $(0,4)$ est réalisable et donne 4. Ainsi $Z^*=4$.
+
+\section*{Références bibliographiques}
+
+\addcontentsline{toc}{section}{Références bibliographiques}
+
+LESLOUS, UMMTO, M1 ISI, \textit{Chapitre 1 : Optimisation en nombres entiers}, pp. 1--11. Exercices complémentaires et corrections numériques : adaptation pédagogique de la plateforme.
+
+\end{document}

@@ -1,0 +1,136 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=14pt,headsep=9pt,footskip=19pt]{geometry}
+\usepackage{xcolor,amsmath,booktabs,array,enumitem,titlesec,fancyhdr,lastpage,tikz,hyperref}
+\definecolor{navy}{HTML}{162B44}\definecolor{accent}{HTML}{007A3B}\definecolor{pale}{HTML}{F2F4F3}\definecolor{rulegray}{HTML}{C4CCD2}
+\hypersetup{hidelinks,pdftitle={Évaluation des bornes BI et BS},pdfauthor={Branch and Bound}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt,topsep=4pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{16.2}{19}\selectfont}{\thesection.}{.65em}{}[\vspace{3pt}\titlerule]
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\fontsize{13.5}{16}\selectfont}{\thesubsection.}{.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{10.3}{12}\selectfont BRANCH AND BOUND\quad |\quad Recherche opérationnelle}
+\fancyhead[R]{\sffamily\fontsize{10.3}{12}\selectfont Optimisation entière}
+\fancyfoot[L]{\sffamily\fontsize{10.3}{12}\selectfont Chapitre 05\quad |\quad Support de cours}
+\fancyfoot[R]{\sffamily\fontsize{10.3}{12}\selectfont Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{.5pt}\renewcommand{\footrulewidth}{.5pt}
+\newcommand{\note}[2]{\par\smallskip\noindent\fcolorbox{rulegray}{pale}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textsf{\textbf{\color{navy}#1.}} #2}}\par\smallskip}
+\newcommand{\model}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\newcommand{\cover}{\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{16.2}{19}\selectfont,text=navy] at (65.2,66) {BRANCH AND \textcolor{accent}{BOUND}};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont] at (530.1,71) {SUPPORT PÉDAGOGIQUE};
+\draw[navy,line width=.65pt] (65.2,111)--(530.1,111);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.5}{16}\selectfont,text=accent] at (65.2,118) {RECHERCHE OPÉRATIONNELLE};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{45}{52}\selectfont,text=navy] at (65.2,264) {Chapitre 05};
+\node[anchor=north west,inner sep=0pt,text width=465pt,font=\sffamily\bfseries\fontsize{23.4}{28}\selectfont,text=navy] at (65.2,339) {Évaluation des bornes BI et BS};
+\draw[accent,line width=1.4pt] (65.2,405)--(150,405);
+\node[anchor=north west,inner sep=0pt,font=\fontsize{14.3}{17}\selectfont] at (65.2,440) {Cours, méthodes et exercices d’application corrigés};
+\draw[rulegray,fill=pale,line width=.5pt] (65.2,500) rectangle (530.1,568);
+\node[font=\fontsize{14.3}{17}\selectfont] at (297.6,534) {$\displaystyle \operatorname{opt} Z=\sum_{j=1}^n c_jx_j,\qquad x_j\in\mathbb{Z}_+$};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (65.2,739) {COLLECTION OPTIMISATION ENTIÈRE};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (530.1,739) {CHAPITRE 05 / 9};
+\draw[navy,line width=.65pt] (65.2,774)--(530.1,774);
+\end{scope}\end{tikzpicture}\null\newpage}
+
+\begin{document}\cover
+
+\tableofcontents
+
+\vspace{12pt}
+
+\note{Convention commune}{Les variables du solveur sont non négatives. BI et BS encadrent l’optimum.}
+
+\newpage
+
+\section{Objectifs et notions fondamentales}
+
+
+La meilleure solution entière connue donne une borne réalisable ; les relaxations donnent des bornes optimistes. Les deux bornes encadrent l’optimum.
+
+
+
+Calculer et interpréter les bornes globales et l’écart d’optimalité.
+
+\begin{center}\begin{minipage}{.9\linewidth}\centering BI $\le$ Zopt $\le$ BS\par MAX : BI réalisable, BS relaxation\par MIN : BI relaxation, BS réalisable\end{minipage}\end{center}
+
+\section{Terminologie : BI et BS}
+
+
+La borne inférieure BI est toujours inférieure ou égale à Zopt, la borne supérieure BS toujours supérieure ou égale. Pour MAX, une solution réalisable fournit BI, et une relaxation fournit une BS locale. Pour MIN, les rôles des sources de bornes s’inversent : la solution réalisable donne BS, la relaxation donne BI. Cette distinction est essentielle : une borne locale ne certifie pas à elle seule une borne globale sur toutes les branches actives.
+
+\section{Calcul des bornes de la section 1.2}
+
+
+Le support propose max Z=3$x_1$+2$x_2$, 2$x_1$+$x_2$$\le$4 et $x_1$+2$x_2$$\le$5. Résolvons les égalités : $x_2$=4$-$2$x_1$ ; $x_1$+2(4$-$2$x_1$)=5 ; $x_1$=1, $x_2$=2. Les sommets (0,0),(2,0),(1,2),(0,5/2) donnent Z=0,6,7,5. Le point (1,2) est entier et respecte les deux contraintes. Donc BI=BS=7. La solution (1,1) donne certes BI=5, mais n’est pas la meilleure. Le support conclut à 6 : c’est une erreur numérique, signalée ici ; la correction ne change pas son énoncé.
+
+\newpage
+
+\section{Mise à jour globale et écart}
+
+
+En MAX, prendre le maximum des bornes supérieures valides des nœuds actifs et de la meilleure valeur réalisable ; en MIN, prendre le minimum des bornes inférieures valides des nœuds actifs et de la valeur réalisable. Un enfant non encore résolu peut hériter de la borne de son parent. En l’absence de solution entière, la borne réalisable reste infinie du côté approprié. Le GAP absolu est BS$-$BI lorsque les deux bornes sont finies. Une convention relative est 100$\times$(BS$-$BI)/max(1,|Zréalisable|). Préciser la convention, surtout pour une valeur nulle ou négative.
+
+\section{Lecture d’une convergence}
+
+
+Sur l’exemple de référence, BS initiale=23,75. Après P1, BI=23. Après P2, sa borne est 70/3$\approx$23,333. Quand P3 et P4 sont fermés, aucune branche ouverte ne peut améliorer 23 et BI=BS=23. Un GAP nul avec solution réalisable et bornes valides prouve l’optimalité. Une amélioration de BI en MAX ne signifie pas automatiquement que BS a diminué. Une limite de calcul peut laisser un GAP positif et un résultat seulement admissible.
+
+\newpage
+
+\section{Exercices d’application}
+
+
+\subsection{Exercice 1}
+
+
+En MAX, une solution entière donne 21 ; les nœuds actifs ont des bornes 24, 22 et 19. Calculer les bornes et le GAP absolu.
+
+\subsection{Exercice 2}
+
+
+En MIN, la meilleure solution vaut 30 et les bornes inférieures actives sont 25 et 33. Calculer BI, BS et le GAP.
+
+\subsection{Exercice 3}
+
+
+En MAX, $BI=40$ et les bornes actives sont 42.8 et 39. Si toutes les valeurs réalisables de $Z$ sont entières, resserrer la borne et déterminer le GAP.
+
+\newpage
+
+\section{Corrigés détaillés}
+
+
+\subsection{Exercice 1}
+
+
+1. La solution entière fournit BI=21.
+
+2. La plus grande borne active vaut 24, donc BS=max(21,24,22,19)=24.
+
+3. Le GAP absolu vaut 24$-$21=3 ; avec la convention relative du chapitre, 100$\times$3/21$\approx$14,29 \%.
+
+4. Élaguer 19, qui ne peut pas battre 21.
+
+\subsection{Exercice 2}
+
+
+BI=min(30,25,33)=25 ; BS=30 ; GAP=5. Le nœud de borne 33 peut être coupé.
+
+\subsection{Exercice 3}
+
+
+On écarte 39. Puisque $Z$ est entier, $Z\le42.8$ implique $Z\le42$. Ainsi $40\le Z^*\le42$, GAP absolu 2 et GAP relatif $2/40=5\%$.
+
+\section*{Références bibliographiques}
+
+\addcontentsline{toc}{section}{Références bibliographiques}
+
+LESLOUS, UMMTO, M1 ISI, \textit{Chapitre 1 : Optimisation en nombres entiers}, pp. 1--11. Exercices complémentaires et corrections numériques : adaptation pédagogique de la plateforme.
+
+\end{document}

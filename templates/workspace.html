@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block content %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace.css',v='7') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/atelier.css',v='7') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-v19.css',v='19') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-v20.css',v='20') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-v21.css',v='21') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-v22.css',v='22') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-v23.css',v='23') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-v24.css',v='24') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-v25.css',v='25') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-v275.css',v='27.5') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-v276.css',v='27.6') }}">
+<div id="workspace" class="workspace atelier" data-lang="{{lang}}" data-example="{{request.args.get('exercice','')}}" data-example-title="{{example_title|default('')}}">
+<section class="atelier-head"><span class="work-art" id="stage-icon">{% include 'icons/target.svg' %}</span><div class="atelier-heading"><span class="work-kicker">{{ 'ESPACE DE RÉSOLUTION' if fr else 'SOLVING WORKSPACE' }}</span><h1 id="stage-title">{{ 'Nouveau problème' if fr else 'New problem' }}</h1><p id="stage-subtitle">{{ 'Configurez votre modèle d’optimisation entière.' if fr else 'Configure your integer optimization model.' }}</p></div><div class="atelier-banner" aria-hidden="true"><svg viewBox="0 0 220 90"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M110 22V35H48V48M110 35H172V48M172 67V77H145M172 77H199"/><rect x="88" y="4" width="44" height="20" rx="5"/><rect x="26" y="48" width="44" height="20" rx="5"/><rect x="150" y="48" width="44" height="20" rx="5"/><circle cx="145" cy="80" r="5"/><circle cx="199" cy="80" r="5"/></g><g fill="currentColor" font-size="11" font-weight="700" text-anchor="middle"><text x="110" y="18">P₀</text><text x="48" y="62">P₁</text><text x="172" y="62">P₂</text></g></svg></div></section>
+<ol class="work-progress" id="progress" aria-label="{{ 'Étapes de résolution' if fr else 'Solution steps' }}">{% for k,t in [('config','Configuration du problème' if fr else 'Problem configuration'),('model','Définition du problème' if fr else 'Problem definition'),('standard','Relaxation linéaire' if fr else 'Linear relaxation'),('tree','Arbre de recherche' if fr else 'Search tree'),('solve','Résolution pas à pas' if fr else 'Step-by-step solution'),('result','Résultats et analyse' if fr else 'Results and analysis')] %}<li><button type="button" data-page="{{k}}"><span>{{loop.index}}</span><b>{{t}}</b></button></li>{% endfor %}</ol>
+<nav class="atelier-tools" aria-label="{{ 'Outils de résolution' if fr else 'Solving tools' }}">{% for key,ic,txt in [('tree','branch','Arbre de recherche' if fr else 'Search tree'),('graph','chart','Graphiques' if fr else 'Charts'),('compare','layers','Comparaison' if fr else 'Comparison'),('history','clock','Historique' if fr else 'History')] %}<button type="button" data-page="{{key}}">{% include 'icons/'+ic+'.svg' %}<span>{{txt}}</span></button>{% endfor %}<span class="atelier-spacer"></span><a href="/cours?lang={{lang}}">{% include 'icons/book.svg' %} {{ 'Guide du cours' if fr else 'Course guide' }}</a><button id="new" type="button">＋ {{ 'Nouveau problème' if fr else 'New problem' }}</button></nav>
+<div class="work-main"><div id="notice" class="work-notice" role="status" hidden></div><div id="work-content"></div></div>
+<dialog id="bb-pivot276" aria-labelledby="p276-title"></dialog>
+<dialog id="bb-assist275" aria-labelledby="bb-assist-title"></dialog>
+<dialog id="node-dialog" class="work-dialog"><div class="work-dialog-head"><h2>{{ 'Détail du nœud' if fr else 'Node details' }}</h2><button class="work-button soft" id="close-node" type="button">× {{ 'Fermer' if fr else 'Close' }}</button></div><div id="node-content" class="work-dialog-body"></div></dialog>
+</div>{% if example %}<script id="exercise-model" type="application/json">{{example|tojson}}</script>{% endif %}<script defer src="{{ url_for('static',filename='js/model-parser.js',v='7') }}"></script><script defer src="{{ url_for('static',filename='js/workspace.js',v='28.1') }}"></script>
+{% endblock %}

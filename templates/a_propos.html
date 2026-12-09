@@ -1,0 +1,35 @@
+{% extends 'dashboard_base.html' %}
+{% macro ico(name) %}{% include 'icons/'+name+'.svg' %}{% endmacro %}
+{% macro illustration(name, cls) %}<img class="{{cls}}" src="{{url_for('static',filename='img/about/'+name+'.webp')}}" alt="" aria-hidden="true" decoding="async">{% endmacro %}
+{% macro checklist(items) %}<ul class="bb-about-checks">{% for item in items %}<li><span aria-hidden="true">✓</span><span>{{item}}</span></li>{% endfor %}</ul>{% endmacro %}
+{% block page_assets %}<link rel="stylesheet" href="{{url_for('static',filename='css/about-v26.css',v='26')}}">{% endblock %}
+{% block content %}
+{% set fr=lang=='fr' %}
+<div class="bb-about">
+  <section class="bb-about-hero" aria-labelledby="about-title">
+    {{ illustration('hero','bb-about-hero-art') }}
+    <div class="bb-about-hero-copy"><span class="bb-about-kicker">{{ico('info')}} {{'À propos du projet' if fr else 'About the project'}}</span>
+      <h1 id="about-title">{{'À propos :' if fr else 'About:'}} <em>Branch and Bound</em></h1>
+      <p>{{'Application pédagogique et interactive pour l’apprentissage et la résolution des problèmes d’optimisation en variables entières.' if fr else 'An interactive learning application for studying and solving integer optimization problems.'}}</p>
+    </div>
+  </section>
+  <div class="bb-about-grid">
+    <div class="bb-about-col bb-about-left">
+      <section class="bb-about-card bb-about-presentation"><h2>{{ico('target')}} {{'Présentation du projet' if fr else 'Project overview'}}</h2><p>{{'Ce site propose un environnement complet pour étudier, comprendre et appliquer la méthode Branch and Bound, à travers des cours, des exercices interactifs et une résolution pas à pas.' if fr else 'This website provides a complete environment for studying, understanding and applying the Branch and Bound method through courses, interactive exercises and step-by-step problem solving.'}}</p></section>
+      <section class="bb-about-card bb-about-objectives"><h2>{{ico('target')}} {{'Objectifs' if fr else 'Objectives'}}</h2><div class="bb-about-illustrated">{{checklist(['Comprendre la méthode Branch and Bound.','Résoudre des problèmes d’optimisation linéaire en nombres entiers.','Comparer les stratégies de recherche.','Analyser les résultats et les performances.'] if fr else ['Understand the Branch and Bound method.','Solve integer linear optimization problems.','Compare search strategies.','Analyze results and performance.'])}}{{illustration('target','bb-about-target-art')}}</div></section>
+    </div>
+    <div class="bb-about-col bb-about-right">
+      <section class="bb-about-card bb-about-features"><h2>{{ico('layers')}} {{'Fonctionnalités principales' if fr else 'Main features'}}</h2><div class="bb-about-illustrated">{{checklist(['Cours structurés et illustrés.','Exercices variés avec corrigés.','Résolution pas à pas (arbre, tableaux, bornes).','Comparaison des stratégies (DFS, BFS, BEST).','Historique des résolutions.','Génération et exportation de rapports (PDF, Excel).'] if fr else ['Structured and illustrated courses.','Varied exercises with worked solutions.','Step-by-step solving (tree, tableaux, bounds).','Strategy comparison (DFS, BFS, BEST).','Problem-solving history.','Report generation and export (PDF, Excel).'])}}{{illustration('features','bb-about-features-art')}}</div></section>
+      <section class="bb-about-card bb-about-tech"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>{{'Technologies utilisées' if fr else 'Technologies used'}}</h2>
+        {% set techs=[('html','HTML5'),('css','CSS3'),('javascript','JavaScript'),('python','Python'),('flask','Flask'),('numpy','NumPy'),('matplotlib','Matplotlib'),('sqlite','SQLite'),('jinja2','Jinja2'),('openpyxl','OpenPyXL'),('reportlab','ReportLab')] %}
+        <div class="bb-about-tech-grid">{% for key,name in techs %}<div class="bb-about-tech-tile">{{illustration(key,'bb-about-tech-logo')}}<b>{{name}}</b></div>{% endfor %}</div>
+      </section>
+    </div>
+  </div>
+  <section class="bb-about-card bb-about-bottom">
+    <div class="bb-about-developer"><h2>{{ico('user')}} {{'Développé par' if fr else 'Developed by'}}</h2><div class="bb-about-profile"><img class="bb-about-portrait" src="{{url_for('static',filename='img/about/portrait.webp')}}" alt="{{'Portrait du développeur' if fr else 'Developer portrait'}}" width="120" height="120"><div><h3>Sahli Redha</h3><p>{{'Étudiant en informatique – Master 1 ISI' if fr else 'Computer Science student – Master 1 ISI'}}</p><p>{{'Université Mouloud Mammeri de Tizi Ouzou (UMMTO)' if fr else 'Mouloud Mammeri University of Tizi Ouzou (UMMTO)'}}</p></div></div></div>
+    <div class="bb-about-project"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="1"/><path d="m8 7-2 2 2 2m8-4 2 2-2 2m-3-5-2 6M3 16l-2 4h22l-2-4"/></svg>{{'Informations du projet' if fr else 'Project information'}}</h2><div class="bb-about-illustrated"><dl class="bb-about-meta"><div>{{ico('clipboard')}}<dt>Version :</dt><dd>V27</dd></div><div>{{ico('clock')}}<dt>{{'Dernière mise à jour :' if fr else 'Last updated:'}}</dt><dd>{{'05 déc. 2026' if fr else '05 Dec. 2026'}}</dd></div><div>{{ico('book')}}<dt>{{'Usage :' if fr else 'Use:'}}</dt><dd>{{'Pédagogique et académique' if fr else 'Educational and academic'}}</dd></div></dl>{{illustration('code','bb-about-code-art')}}</div></div>
+  </section>
+  <details class="bb-about-limits"><summary>{{ico('info')}} {{'Limites et interprétation des résultats' if fr else 'Limits and interpretation of results'}}</summary><p>{{'Le moteur traite des modèles linéaires à variables non négatives. Les calculs numériques sont soumis à des tolérances ; une limite de temps ou de nœuds ne prouve pas l’optimalité. Interprétez les résultats selon le statut fourni.' if fr else 'The solver handles linear models with nonnegative variables. Numerical computations use tolerances; a time or node limit does not prove optimality. Interpret results according to the returned status.'}}</p></details>
+</div>
+{% endblock %}

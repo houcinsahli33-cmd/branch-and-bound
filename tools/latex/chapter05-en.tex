@@ -1,0 +1,136 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=14pt,headsep=9pt,footskip=19pt]{geometry}
+\usepackage{xcolor,amsmath,booktabs,array,enumitem,titlesec,fancyhdr,lastpage,tikz,hyperref}
+\definecolor{navy}{HTML}{162B44}\definecolor{accent}{HTML}{007A3B}\definecolor{pale}{HTML}{F2F4F3}\definecolor{rulegray}{HTML}{C4CCD2}
+\hypersetup{hidelinks,pdftitle={Lower and upper bounds},pdfauthor={Branch and Bound}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt,topsep=4pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{16.2}{19}\selectfont}{\thesection.}{.65em}{}[\vspace{3pt}\titlerule]
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\fontsize{13.5}{16}\selectfont}{\thesubsection.}{.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{10.3}{12}\selectfont BRANCH AND BOUND\quad |\quad Operations research}
+\fancyhead[R]{\sffamily\fontsize{10.3}{12}\selectfont Integer optimization}
+\fancyfoot[L]{\sffamily\fontsize{10.3}{12}\selectfont Chapter 05\quad |\quad Course material}
+\fancyfoot[R]{\sffamily\fontsize{10.3}{12}\selectfont Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{.5pt}\renewcommand{\footrulewidth}{.5pt}
+\newcommand{\note}[2]{\par\smallskip\noindent\fcolorbox{rulegray}{pale}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textsf{\textbf{\color{navy}#1.}} #2}}\par\smallskip}
+\newcommand{\model}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\newcommand{\cover}{\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{16.2}{19}\selectfont,text=navy] at (65.2,66) {BRANCH AND \textcolor{accent}{BOUND}};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont] at (530.1,71) {TEACHING MATERIAL};
+\draw[navy,line width=.65pt] (65.2,111)--(530.1,111);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.5}{16}\selectfont,text=accent] at (65.2,118) {OPERATIONS RESEARCH};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{45}{52}\selectfont,text=navy] at (65.2,264) {Chapter 05};
+\node[anchor=north west,inner sep=0pt,text width=465pt,font=\sffamily\bfseries\fontsize{23.4}{28}\selectfont,text=navy] at (65.2,339) {Lower and upper bounds};
+\draw[accent,line width=1.4pt] (65.2,405)--(150,405);
+\node[anchor=north west,inner sep=0pt,font=\fontsize{14.3}{17}\selectfont] at (65.2,440) {Course, methods and worked practice exercises};
+\draw[rulegray,fill=pale,line width=.5pt] (65.2,500) rectangle (530.1,568);
+\node[font=\fontsize{14.3}{17}\selectfont] at (297.6,534) {$\displaystyle \operatorname{opt} Z=\sum_{j=1}^n c_jx_j,\qquad x_j\in\mathbb{Z}_+$};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (65.2,739) {INTEGER OPTIMIZATION COLLECTION};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (530.1,739) {CHAPTER 05 / 9};
+\draw[navy,line width=.65pt] (65.2,774)--(530.1,774);
+\end{scope}\end{tikzpicture}\null\newpage}
+
+\begin{document}\cover
+
+\tableofcontents
+
+\vspace{12pt}
+
+\note{Common convention}{Solver variables are nonnegative. LB and UB bracket the optimum.}
+
+\newpage
+
+\section{Objectives and fundamental concepts}
+
+
+The best known integer-feasible solution provides an attainable bound; relaxations give optimistic bounds. Together they bracket the optimum.
+
+
+
+Compute global bounds and interpret the optimality gap.
+
+\begin{center}\begin{minipage}{.9\linewidth}\centering LB $\le$ Zopt $\le$ UB\par MAX: LB feasible, UB relaxation\par MIN: LB relaxation, UB feasible\end{minipage}\end{center}
+
+\section{Source terminology: LB and UB (BI and BS)}
+
+
+The lower bound LB is always at most Zopt, and the upper bound UB always at least Zopt. For MAX, a feasible solution provides LB and a relaxation provides a local UB. For MIN, their sources are reversed: the feasible solution gives UB and the relaxation gives LB. A local bound alone does not certify a global bound across all active branches.
+
+\section{Computing the bounds in section 1.2}
+
+
+The source proposes max Z=3$x_1$+2$x_2$, 2$x_1$+$x_2$$\le$4 and $x_1$+2$x_2$$\le$5. Solve the equalities: $x_2$=4$-$2$x_1$; $x_1$+2(4$-$2$x_1$)=5; $x_1$=1, $x_2$=2. Vertices (0,0),(2,0),(1,2),(0,5/2) give Z=0,6,7,5. Point (1,2) is integral and satisfies both constraints. Thus LB=UB=7. Point (1,1) indeed gives LB=5, but is not the best. The source concludes 6: this numerical error is explicitly corrected without changing the problem statement.
+
+\newpage
+
+\section{Global updates and optimality gap}
+
+
+In MAX, take the maximum of valid upper bounds of active nodes and the incumbent value; in MIN, take the minimum of valid lower bounds of active nodes and the incumbent. An unsolved child may inherit its parent bound. Without an integer-feasible solution, the incumbent bound remains infinite on the appropriate side. Absolute GAP is UB$-$LB when both bounds are finite. One relative convention is 100$\times$(UB$-$LB)/max(1,|incumbent|). State the convention, especially for zero or negative values.
+
+\section{Reading convergence}
+
+
+In the reference example, initial UB=23.75. After P1, LB=23. After P2, its bound is 70/3$\approx$23.333. When P3 and P4 close, no open branch can improve 23 and LB=UB=23. A zero gap with a feasible solution and valid bounds proves optimality. Improving LB in MAX does not automatically decrease UB. A computation limit may leave a positive gap and a merely feasible result.
+
+\newpage
+
+\section{Practice exercises}
+
+
+\subsection{Exercise 1}
+
+
+In MAX, an integer solution has value 21; active nodes have upper bounds 24, 22, 19. Find the bounds and absolute gap.
+
+\subsection{Exercise 2}
+
+
+In MIN, incumbent 30 and active lower bounds 25 and 33: compute LB, UB and GAP.
+
+\subsection{Exercise 3}
+
+
+In MAX, $LB=40$ and active upper bounds are 42.8 and 39. If every feasible objective is integer, tighten the bound and compute the gap.
+
+\newpage
+
+\section{Worked solutions}
+
+
+\subsection{Exercise 1}
+
+
+1. The integer solution provides LB=21.
+
+2. The largest active bound is 24, so UB=max(21,24,22,19)=24.
+
+3. Absolute GAP=24$-$21=3; with the chapter’s relative convention, 100$\times$3/21$\approx$14.29\%.
+
+4. Prune 19, which cannot beat 21.
+
+\subsection{Exercise 2}
+
+
+LB=min(30,25,33)=25; UB=30; GAP=5. The node bounded by 33 can be pruned.
+
+\subsection{Exercise 3}
+
+
+Discard 39. Since $Z$ is integer, $Z\le42.8$ implies $Z\le42$. Hence $40\le Z^*\le42$, absolute gap 2 and relative gap $2/40=5\%$.
+
+\section*{References}
+
+\addcontentsline{toc}{section}{References}
+
+LESLOUS, UMMTO, M1 ISI, \textit{Chapitre 1 : Optimisation en nombres entiers}, pp. 1--11. Additional exercises and numerical corrections: pedagogical adaptation by the platform.
+
+\end{document}

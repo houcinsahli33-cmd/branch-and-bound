@@ -1,0 +1,155 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=14pt,headsep=9pt,footskip=19pt]{geometry}
+\usepackage{xcolor,amsmath,booktabs,array,enumitem,titlesec,fancyhdr,lastpage,tikz,hyperref}
+\definecolor{navy}{HTML}{162B44}\definecolor{accent}{HTML}{007A3B}\definecolor{pale}{HTML}{F2F4F3}\definecolor{rulegray}{HTML}{C4CCD2}
+\hypersetup{hidelinks,pdftitle={Introduction to integer linear programming},pdfauthor={Branch and Bound}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt,topsep=4pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{16.2}{19}\selectfont}{\thesection.}{.65em}{}[\vspace{3pt}\titlerule]
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\fontsize{13.5}{16}\selectfont}{\thesubsection.}{.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{10.3}{12}\selectfont BRANCH AND BOUND\quad |\quad Operations research}
+\fancyhead[R]{\sffamily\fontsize{10.3}{12}\selectfont Integer optimization}
+\fancyfoot[L]{\sffamily\fontsize{10.3}{12}\selectfont Chapter 01\quad |\quad Course material}
+\fancyfoot[R]{\sffamily\fontsize{10.3}{12}\selectfont Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{.5pt}\renewcommand{\footrulewidth}{.5pt}
+\newcommand{\note}[2]{\par\smallskip\noindent\fcolorbox{rulegray}{pale}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textsf{\textbf{\color{navy}#1.}} #2}}\par\smallskip}
+\newcommand{\model}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\newcommand{\cover}{\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{16.2}{19}\selectfont,text=navy] at (65.2,66) {BRANCH AND \textcolor{accent}{BOUND}};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont] at (530.1,71) {TEACHING MATERIAL};
+\draw[navy,line width=.65pt] (65.2,111)--(530.1,111);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.5}{16}\selectfont,text=accent] at (65.2,118) {OPERATIONS RESEARCH};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{45}{52}\selectfont,text=navy] at (65.2,264) {Chapter 01};
+\node[anchor=north west,inner sep=0pt,text width=465pt,font=\sffamily\bfseries\fontsize{23.4}{28}\selectfont,text=navy] at (65.2,339) {Introduction to integer linear programming};
+\draw[accent,line width=1.4pt] (65.2,405)--(150,405);
+\node[anchor=north west,inner sep=0pt,font=\fontsize{14.3}{17}\selectfont] at (65.2,440) {Course, methods and worked practice exercises};
+\draw[rulegray,fill=pale,line width=.5pt] (65.2,500) rectangle (530.1,568);
+\node[font=\fontsize{14.3}{17}\selectfont] at (297.6,534) {$\displaystyle \operatorname{opt} Z=\sum_{j=1}^n c_jx_j,\qquad x_j\in\mathbb{Z}_+$};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (65.2,739) {INTEGER OPTIMIZATION COLLECTION};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (530.1,739) {CHAPTER 01 / 9};
+\draw[navy,line width=.65pt] (65.2,774)--(530.1,774);
+\end{scope}\end{tikzpicture}\null\newpage}
+\begin{document}\cover
+\tableofcontents
+\vspace{12pt}
+\note{Common convention}{$\mathbb Z_+=\{0,1,2,\ldots\}$. The solver handles linear models with nonnegative variables. Supplementary examples and exercises are distinguished from the original source.}
+\newpage
+\section{Objectives and fundamental concepts}
+Integer optimization extends classical optimization to indivisible decisions. A company can manufacture three machines, but not three and a half. The mathematical model must represent this restriction even when a fractional solution appears economically attractive.
+
+By the end of this chapter, students should be able to identify decision variables and their domains, translate a statement into an integer linear program (ILP), distinguish pure integer, binary and mixed-integer models, and verify feasibility and optimality for a small instance.
+\subsection{The three elements of the model}
+\begin{enumerate}
+\item Decision variables $x_j$ represent unknown quantities and their permitted domains.
+\item The objective function measures a profit to maximize or a cost to minimize.
+\item Constraints describe capacities, requirements and relations between decisions.
+\end{enumerate}
+\subsection{General formulation}
+For $n$ variables and $m$ constraints, the pure integer model in the source is
+\begin{equation} \max\text{ or }\min\quad Z=c^Tx=\sum_{j=1}^{n}c_jx_j.\end{equation}
+\begin{equation} Ax\le b,\qquad x\in\mathbb Z^n.\end{equation}
+Our solver additionally assumes $x_j\ge0$. Constraints may also be of type $\ge$ or $=$. This extension does not change the linear nature of the model.
+\begin{center}\begin{tabular}{cl}\toprule Symbol & Meaning\\\midrule
+$x_j$ & Decision variable\\ $c_j$ & Unit profit or cost\\ $a_{ij}$ & Contribution of $x_j$ to constraint $i$\\ $b_i$ & Right-hand side: resource, requirement or balance\\ $Z$ & Criterion value\\\bottomrule\end{tabular}\end{center}
+\subsection{Assumptions and limitations}
+Proportionality and additivity require constant coefficients. Products of variables and powers are not linear expressions. When every variable is integral, the feasible set is discrete; a mixed model may contain continuous components. Many families of ILPs are NP-hard: an exact algorithm may require substantial search.
+\note{Key point}{The simplex method solves the linear relaxation. By itself, it does not guarantee that variables required to be integral take integer values.}
+\newpage
+\section{From the statement to the mathematical model}
+\subsection{Modeling method}
+First define the units of the unknowns. Identify the optimization direction and translate each restriction separately. Finally, specify which variables are integer, binary or continuous. A capacity limits consumption; a unit profit belongs to the objective, not necessarily to the constraints.
+\begin{center}\begin{tabular}{ll}\toprule Wording in the statement & Usual translation\\\midrule At most, maximum capacity & $a^Tx\le b$\\ At least, minimum demand & $a^Tx\ge b$\\ Exactly, balance & $a^Tx=b$\\ Select or reject & $x_j\in\{0,1\}$\\ Indivisible quantity & $x_j\in\mathbb Z_+$\\\bottomrule\end{tabular}\end{center}
+\subsection{Source example 0.1: production}
+The lecturer's material (p. 3) introduces two products $P_1$ and $P_2$. Unit profits are 3 and 5 monetary units. Each unit of $P_1$ consumes two hours and one unit of material; each unit of $P_2$ consumes four hours and three units of material. Available resources are 20 hours and 15 units of material.
+\begin{center}\begin{tabular}{lrrr}\toprule & $P_1$ & $P_2$ & Availability\\\midrule Labor (hours) & 2 & 4 & 20\\ Material (units)&1&3&15\\ Unit profit &3&5& --\\\bottomrule\end{tabular}\end{center}
+Let $x_1$ and $x_2$ denote the numbers of products manufactured. The original model is retained:
+\model{\max\quad Z&=3x_1+5x_2\\2x_1+4x_2&\le20\\x_1+3x_2&\le15\\x_1,x_2&\in\mathbb Z_+.}
+Point $(2,3)$ is feasible: it consumes $2(2)+4(3)=16$ hours and $2+3(3)=11$ units of material and earns 21. Point $(4,4)$ is infeasible, because it consumes 24 hours and 16 units of material. Integrality is therefore not a substitute for checking constraints.
+\subsection{Matrix notation}
+\[c^T=\begin{pmatrix}3&5\end{pmatrix},\quad A=\begin{pmatrix}2&4\\1&3\end{pmatrix},\quad b=\begin{pmatrix}20\\15\end{pmatrix},\quad x=\begin{pmatrix}x_1\\x_2\end{pmatrix}.\]
+The notation $Ax\le b$ gathers the two constraints without changing them. The column order must match the order of the variables.
+\newpage
+\section{Feasible region and integrality}
+\subsection{Graphical reading of the production model}
+The relaxation replaces $x_1,x_2\in\mathbb Z_+$ with $x_1,x_2\in\mathbb R_+$. The boundary lines are $x_1+2x_2=10$ and $x_1+3x_2=15$. The first constraint is sufficient in the nonnegative quadrant, since $x_2\le5$ implies $x_1+3x_2\le10+5=15$. The lines meet at $(0,5)$.
+\begin{center}
+\begin{tikzpicture}[x=.48cm,y=.58cm,>=stealth]
+\fill[accent!12] (0,0)--(10,0)--(0,5)--cycle;
+\draw[step=1,gray!20,very thin] (0,0) grid (11,6);
+\draw[->] (0,0)--(11.5,0) node[right]{$x_1$};\draw[->] (0,0)--(0,6.3) node[above]{$x_2$};
+\foreach \x in {0,1,...,10}{\pgfmathtruncatemacro{\m}{floor((10-\x)/2)}\foreach \y in {0,...,\m}{\fill[accent] (\x,\y) circle(1.5pt);}}
+\draw[navy,thick] (0,5)--(10,0);\draw[accent,dashed,thick] (0,5)--(11,1.333);
+\foreach \x in {2,4,6,8,10}{\node[below] at (\x,0){\small\x};}\foreach \y in {1,2,3,4,5}{\node[left] at (0,\y){\small\y};}
+\filldraw[navy] (10,0) circle(3pt) node[above right]{\small $(10,0)$};\node[navy,anchor=west] at (4.4,3.1){\small $x_1+2x_2=10$};\node[accent,anchor=west] at (4.4,4.2){\small $x_1+3x_2=15$};
+\end{tikzpicture}
+
+{\small Figure 1. Relaxed feasible region (shaded area) and integer solutions (dots).}
+\end{center}
+\subsection{Calculating and certifying the optimum}
+\begin{center}\begin{tabular}{cr}\toprule Vertex & $Z=3x_1+5x_2$\\\midrule $(0,0)$&0\\$(10,0)$&30\\$(0,5)$&25\\\bottomrule\end{tabular}\end{center}
+For every feasible point, $3x_1+5x_2\le3x_1+6x_2=3(x_1+2x_2)\le30$. Point $(10,0)$ attains 30 and is integral. The integer model's optimum is therefore also 30. It uses 20 hours and 10 units of material; five units of material remain. This argument provides a proof, unlike merely checking a few points.
+\note{Connection with Branch and Bound}{When the relaxed optimum satisfies all integrality requirements, no branching is necessary at the root.}
+\newpage
+\section{Pure integer, binary and mixed models}
+\subsection{The three variable domains}
+\begin{center}\begin{tabular}{lll}\toprule Model & Domain & Example\\\midrule Pure integer & $x_j\in\mathbb Z_+$ & Number of vehicles\\ Binary & $x_j\in\{0,1\}$ & Project selection\\ Mixed & $x\in\mathbb Z_+^p\times\mathbb R_+^q$ & Decisions and quantities\\\bottomrule\end{tabular}\end{center}
+A binary variable is a special type of integer variable. Mixed models do not require continuous variables to be integral. Relaxing a binary variable must preserve $0\le x_j\le1$.
+\subsection{Supplementary example: activating a machine}
+A machine can be activated for a fixed cost of 4 DA. Each unit produced earns 3 DA. Capacity is 5 units, and an order requires at least 2 units. Choose $y\in\{0,1\}$ (machine activated) and $q\in\mathbb R_+$ (divisible quantity).
+\model{\max\quad Z&=3q-4y\\q&\le5y\\q&\ge2\\y&\in\{0,1\},\quad q\ge0.}
+If $y=0$, capacity forces $q=0$, which conflicts with the order. Thus $y=1$. Then $2\le q\le5$ and profit increases with $q$. The optimum is $(y,q)=(1,5)$ with $Z=11$ DA. The coefficient 5 is a justified capacity rather than an arbitrarily large number.
+\subsection{Why rounding is not an exact method}
+Consider the supplementary model $\min Z=x_1+x_2$, subject to $2x_1+x_2\ge3$ and $x_1,x_2\in\mathbb Z_+$. The relaxation gives $(3/2,0)$, with value $3/2$, since $2(x_1+x_2)\ge3$. Rounding down to $(1,0)$ violates demand. Every feasible integer solution must have $Z\ge2$, and $(1,1)$ attains 2: the integer optimum is 2. Point $(2,0)$ is also optimal.
+\subsection{Choosing a solution method}
+The source (pp. 3--5) introduces branch and bound, cutting planes, hybrid methods and heuristics. Branch and Bound subdivides the problem and uses bounds; cutting planes tighten the relaxation without excluding integer points. A heuristic can supply a good solution, but is not by itself an optimality proof.
+\newpage
+\section{Practice exercises}
+\subsection{Exercise 1: project selection (binary)}
+An association has a budget of 7 monetary units. Three projects have the following characteristics. Each project is either selected or rejected. At most two projects may be selected.
+\begin{center}\begin{tabular}{lrrr}\toprule Project & A & B & C\\\midrule Cost &5&4&3\\ Profit &8&6&4\\\bottomrule\end{tabular}\end{center}
+\begin{enumerate}
+\item Define the variables and write the maximization program.
+\item Enumerate the possible choices, calculate cost and profit, and identify the optimum.
+\item Repeat for a budget of 8. Explain why the optimum changes.
+\end{enumerate}
+\subsection{Exercise 2: minimum production (pure integer)}
+A workshop must supply at least 11 units of service. Two types of indivisible batches are available: batch A supplies 4 units for a cost of 5 DA; batch B supplies 3 units for a cost of 4 DA. At most four batches of either type may be used.
+\begin{enumerate}
+\item Define the model and variable domains.
+\item Calculate a lower bound using relaxation or an inequality.
+\item For each possible number of A batches, calculate the minimum number of B batches needed to meet demand. Find the optimal cost and verify feasibility.
+\item Explain why independent rounding does not guarantee the optimum.
+\end{enumerate}
+\subsection{Exercise 3: checking domains (mixed)}
+A tank can receive a continuous volume $v$ of liquid. A pump is activated by binary variable $y$. The volume cannot exceed 8 liters when the pump operates and is zero otherwise. A delivery requires at least 3 liters. The fixed pump cost is 5 DA and the variable cost is 2 DA per liter.
+\begin{enumerate}
+\item Write the minimization program.
+\item Determine the status of $y=0$, then the best decision for $y=1$.
+\item Check whether $(y,v)=(1,3.5)$ is feasible. Is it optimal?
+\end{enumerate}
+\note{Revision method}{Attempt all three exercises before reading the solutions. Check every domain, constraint and objective value; only claim optimality when supported by exhaustive comparison or a justified bound.}
+\newpage
+\section{Detailed solutions}
+\subsection{Solution to exercise 1}
+Let $x_A,x_B,x_C\in\{0,1\}$. The model is
+\model{\max Z&=8x_A+6x_B+4x_C\\5x_A+4x_B+3x_C&\le7\\x_A+x_B+x_C&\le2.}
+\begin{center}\begin{tabular}{lrrl}\toprule Choice & Cost & Profit & Feasibility ($b=7$)\\\midrule None&0&0&Yes\\A&5&8&Yes\\B&4&6&Yes\\C&3&4&Yes\\A+B&9&14&No\\A+C&8&12&No\\B+C&7&10&Yes\\\bottomrule\end{tabular}\end{center}
+Selecting all three is excluded by the limit of two. The optimum is $(0,1,1)$, with profit 10. With a budget of 8, $A+C$ becomes feasible and yields 12, while $A+B$ remains infeasible. The new optimum is $(1,0,1)$.
+\subsection{Solution to exercise 2}
+Let $a,b\in\{0,1,2,3,4\}$. Minimize $Z=5a+4b$ subject to $4a+3b\ge11$. Since $5a+4b\ge\tfrac54(4a+3b)\ge55/4=13.75$, every integer solution costs at least 14 DA. For each $a$, choose $b=\max(0,\lceil(11-4a)/3\rceil)$ because cost increases with $b$.
+\begin{center}\begin{tabular}{rrrrr}\toprule $a$&$b_{\min}$&Service&Cost&Feasible\\\midrule0&4&12&16&Yes\\1&3&13&17&Yes\\2&1&11&14&Yes\\3&0&12&15&Yes\\4&0&16&20&Yes\\\bottomrule\end{tabular}\end{center}
+The optimum $(2,1)$ attains the integer bound of 14, proving optimality. The relaxation $(11/4,0)$ attains 13.75, but rounding to $(3,0)$ gives 15, worse than 14; rounding to $(2,0)$ is infeasible.
+\subsection{Solution to exercise 3}
+Minimize $Z=5y+2v$ subject to $v\le8y$, $v\ge3$, $y\in\{0,1\}$ and $v\ge0$. If $y=0$, then $v=0$ contradicts $v\ge3$. If $y=1$, $v\in[3,8]$ and cost is increasing; choose $v=3$ to obtain $Z=11$. Point $(1,3.5)$ is feasible but costs 12: $v$ is continuous and its decimal value is allowed.
+\note{Conclusion}{Model before solving; distinguish feasibility and optimality. The next chapter explains how relaxation provides a bound for Branch and Bound.}
+\smallskip{\small\textit{Teaching reference:} LESLOUS, UMMTO, M1 ISI, \textit{Chapter 1: Integer optimization}, pp. 1--5 (French original). Detailed solutions and extra exercises are supplements from the platform.}
+
+\end{document}

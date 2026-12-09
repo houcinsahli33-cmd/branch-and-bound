@@ -1,0 +1,136 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=14pt,headsep=9pt,footskip=19pt]{geometry}
+\usepackage{xcolor,amsmath,booktabs,array,enumitem,titlesec,fancyhdr,lastpage,tikz,hyperref}
+\definecolor{navy}{HTML}{162B44}\definecolor{accent}{HTML}{007A3B}\definecolor{pale}{HTML}{F2F4F3}\definecolor{rulegray}{HTML}{C4CCD2}
+\hypersetup{hidelinks,pdftitle={Branch and Bound principle},pdfauthor={Branch and Bound}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt,topsep=4pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{16.2}{19}\selectfont}{\thesection.}{.65em}{}[\vspace{3pt}\titlerule]
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\fontsize{13.5}{16}\selectfont}{\thesubsection.}{.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{10.3}{12}\selectfont BRANCH AND BOUND\quad |\quad Operations research}
+\fancyhead[R]{\sffamily\fontsize{10.3}{12}\selectfont Integer optimization}
+\fancyfoot[L]{\sffamily\fontsize{10.3}{12}\selectfont Chapter 03\quad |\quad Course material}
+\fancyfoot[R]{\sffamily\fontsize{10.3}{12}\selectfont Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{.5pt}\renewcommand{\footrulewidth}{.5pt}
+\newcommand{\note}[2]{\par\smallskip\noindent\fcolorbox{rulegray}{pale}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textsf{\textbf{\color{navy}#1.}} #2}}\par\smallskip}
+\newcommand{\model}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\newcommand{\cover}{\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{16.2}{19}\selectfont,text=navy] at (65.2,66) {BRANCH AND \textcolor{accent}{BOUND}};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont] at (530.1,71) {TEACHING MATERIAL};
+\draw[navy,line width=.65pt] (65.2,111)--(530.1,111);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.5}{16}\selectfont,text=accent] at (65.2,118) {OPERATIONS RESEARCH};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{45}{52}\selectfont,text=navy] at (65.2,264) {Chapter 03};
+\node[anchor=north west,inner sep=0pt,text width=465pt,font=\sffamily\bfseries\fontsize{23.4}{28}\selectfont,text=navy] at (65.2,339) {Branch and Bound principle};
+\draw[accent,line width=1.4pt] (65.2,405)--(150,405);
+\node[anchor=north west,inner sep=0pt,font=\fontsize{14.3}{17}\selectfont] at (65.2,440) {Course, methods and worked practice exercises};
+\draw[rulegray,fill=pale,line width=.5pt] (65.2,500) rectangle (530.1,568);
+\node[font=\fontsize{14.3}{17}\selectfont] at (297.6,534) {$\displaystyle \operatorname{opt} Z=\sum_{j=1}^n c_jx_j,\qquad x_j\in\mathbb{Z}_+$};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (65.2,739) {INTEGER OPTIMIZATION COLLECTION};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (530.1,739) {CHAPTER 03 / 9};
+\draw[navy,line width=.65pt] (65.2,774)--(530.1,774);
+\end{scope}\end{tikzpicture}\null\newpage}
+
+\begin{document}\cover
+
+\tableofcontents
+
+\vspace{12pt}
+
+\note{Common convention}{Solver variables are nonnegative. LB and UB bracket the optimum.}
+
+\newpage
+
+\section{Objectives and fundamental concepts}
+
+
+Branch and Bound explores a tree of subproblems. Branching creates subproblems; bounding computes bounds by solving their relaxations.
+
+
+
+Understand the solution cycle and distinguish feasibility from a proof of optimality.
+
+\begin{center}\begin{minipage}{.9\linewidth}\centering Solve $\to$ Test $\to$ Branch $\to$ Bound $\to$ Prune\end{minipage}\end{center}
+
+\section{The two mechanisms in the source}
+
+
+Branching creates subproblems by imposing additional restrictions. Bounding computes a bound using a relaxation. A third mechanism, pruning, avoids unnecessary branches. Each node represents a set of potential integer solutions, not one point. Root P0 represents the original problem. The active list contains subproblems still to explore.
+
+\section{Solution algorithm}
+
+
+Initialize the incumbent to none and LB=$-$$\infty$, UB=+$\infty$. Select an active node and solve its relaxation. If infeasible, discard it. If its bound cannot improve the incumbent, also discard it. If its optimum satisfies every integrality requirement, update the incumbent if better and close the node. Otherwise choose a fractional variable required to be integral and create two children. Update global bounds. Repeat until the active list is exhausted or the bounds coincide with a known feasible solution.
+
+\newpage
+
+\section{Illustrating the first two branches}
+
+
+In the source problem, P0 gives $x_1$=3.75 and $x_2$=1.25. Branching on $x_1$ yields P1: $x_1$$\le$3 and P2: $x_1$$\ge$4. At P1, (3,2) attains Z=23 and is feasible and optimal within P1. But an integer optimum in P1 alone does not establish global optimality: P2 must be evaluated or pruned with a valid bound. Its relaxation yields (4,5/6), Z=70/3, still above 23. Branching can continue on $x_2$.
+
+\section{Why the method is exact}
+
+
+At every branch, the children cover all integer solutions in their parent. A valid bound never discards a solution strictly better than the incumbent. These properties preserve the search for an optimum. When all branches are closed with justification and a feasible solution exists, it is optimal. If none exists and every branch is proven infeasible, the problem is infeasible. A time or node limit does not constitute a proof.
+
+\newpage
+
+\section{Practice exercises}
+
+
+\subsection{Exercise 1}
+
+
+Maximize $x_1$+$x_2$ subject to 2$x_1$+2$x_2$$\le$5, nonnegative integer $x_1$,$x_2$. What follows a relaxation returning (2.5,0)?
+
+\subsection{Exercise 2}
+
+
+Give two other optimal solutions.
+
+\subsection{Exercise 3}
+
+
+Maximize $Z=3x+2y$, $2x+y\le7$, $x,y\in\mathbb Z_+$, and $y\le2$. Identify and solve the children of the first node.
+
+\newpage
+
+\section{Worked solutions}
+
+
+\subsection{Exercise 1}
+
+
+1. Relaxation provides upper bound 5/2.
+
+2. $x_1$=5/2 is fractional; children impose $x_1$$\le$2 or $x_1$$\ge$3.
+
+3. The second branch requires at least 6 units while capacity is 5.
+
+4. An integer solution of value 2 exists: (2,0). Since Z is integral, no value strictly between 2 and 2.5 is possible.
+
+\subsection{Exercise 2}
+
+
+(0,2) and (1,1) both yield Z=2 and satisfy 2$x_1$+2$x_2$=4$\le$5.
+
+\subsection{Exercise 3}
+
+
+The relaxation sets $y=2$ and $x=5/2$, giving $Z=23/2$. Branch $x\le2$: $(2,2)$ gives 10. Branch $x\ge3$: $(3,1)$ gives 11. Both relaxed optima are integral, so $Z^*=11$.
+
+\section*{References}
+
+\addcontentsline{toc}{section}{References}
+
+LESLOUS, UMMTO, M1 ISI, \textit{Chapitre 1 : Optimisation en nombres entiers}, pp. 1--11. Additional exercises and numerical corrections: pedagogical adaptation by the platform.
+
+\end{document}

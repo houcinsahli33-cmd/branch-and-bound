@@ -1,0 +1,136 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=14pt,headsep=9pt,footskip=19pt]{geometry}
+\usepackage{xcolor,amsmath,booktabs,array,enumitem,titlesec,fancyhdr,lastpage,tikz,hyperref}
+\definecolor{navy}{HTML}{162B44}\definecolor{accent}{HTML}{007A3B}\definecolor{pale}{HTML}{F2F4F3}\definecolor{rulegray}{HTML}{C4CCD2}
+\hypersetup{hidelinks,pdftitle={Principe de Branch and Bound},pdfauthor={Branch and Bound}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt,topsep=4pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{16.2}{19}\selectfont}{\thesection.}{.65em}{}[\vspace{3pt}\titlerule]
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\fontsize{13.5}{16}\selectfont}{\thesubsection.}{.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{10.3}{12}\selectfont BRANCH AND BOUND\quad |\quad Recherche opérationnelle}
+\fancyhead[R]{\sffamily\fontsize{10.3}{12}\selectfont Optimisation entière}
+\fancyfoot[L]{\sffamily\fontsize{10.3}{12}\selectfont Chapitre 03\quad |\quad Support de cours}
+\fancyfoot[R]{\sffamily\fontsize{10.3}{12}\selectfont Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{.5pt}\renewcommand{\footrulewidth}{.5pt}
+\newcommand{\note}[2]{\par\smallskip\noindent\fcolorbox{rulegray}{pale}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textsf{\textbf{\color{navy}#1.}} #2}}\par\smallskip}
+\newcommand{\model}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\newcommand{\cover}{\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{16.2}{19}\selectfont,text=navy] at (65.2,66) {BRANCH AND \textcolor{accent}{BOUND}};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont] at (530.1,71) {SUPPORT PÉDAGOGIQUE};
+\draw[navy,line width=.65pt] (65.2,111)--(530.1,111);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.5}{16}\selectfont,text=accent] at (65.2,118) {RECHERCHE OPÉRATIONNELLE};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{45}{52}\selectfont,text=navy] at (65.2,264) {Chapitre 03};
+\node[anchor=north west,inner sep=0pt,text width=465pt,font=\sffamily\bfseries\fontsize{23.4}{28}\selectfont,text=navy] at (65.2,339) {Principe de Branch and Bound};
+\draw[accent,line width=1.4pt] (65.2,405)--(150,405);
+\node[anchor=north west,inner sep=0pt,font=\fontsize{14.3}{17}\selectfont] at (65.2,440) {Cours, méthodes et exercices d’application corrigés};
+\draw[rulegray,fill=pale,line width=.5pt] (65.2,500) rectangle (530.1,568);
+\node[font=\fontsize{14.3}{17}\selectfont] at (297.6,534) {$\displaystyle \operatorname{opt} Z=\sum_{j=1}^n c_jx_j,\qquad x_j\in\mathbb{Z}_+$};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (65.2,739) {COLLECTION OPTIMISATION ENTIÈRE};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (530.1,739) {CHAPITRE 03 / 9};
+\draw[navy,line width=.65pt] (65.2,774)--(530.1,774);
+\end{scope}\end{tikzpicture}\null\newpage}
+
+\begin{document}\cover
+
+\tableofcontents
+
+\vspace{12pt}
+
+\note{Convention commune}{Les variables du solveur sont non négatives. BI et BS encadrent l’optimum.}
+
+\newpage
+
+\section{Objectifs et notions fondamentales}
+
+
+La méthode de séparation et évaluation explore un arbre de sous-problèmes. Branching crée les sous-problèmes ; Bounding calcule des bornes grâce aux relaxations.
+
+
+
+Comprendre le cycle de résolution et distinguer solution admissible et preuve d’optimalité.
+
+\begin{center}\begin{minipage}{.9\linewidth}\centering Résoudre $\to$ Tester $\to$ Séparer $\to$ Évaluer $\to$ Élaguer\end{minipage}\end{center}
+
+\section{Les deux mécanismes}
+
+
+Branching (séparation) crée des sous-problèmes en imposant des restrictions complémentaires. Bounding (évaluation) calcule une borne à partir d’une relaxation. Le troisième mécanisme, l’élagage, évite de résoudre des branches inutiles. Chaque nœud représente un ensemble de solutions entières potentielles, et non un unique point. La racine P0 représente le problème initial. La liste active contient les sous-problèmes qui restent à explorer.
+
+\section{Algorithme de résolution}
+
+
+Initialiser la meilleure solution connue à « aucune » et BI=$-$$\infty$, BS=+$\infty$. Choisir un nœud actif et résoudre sa relaxation. Si elle est irréalisable, éliminer le nœud. Si sa borne ne peut améliorer la meilleure solution réalisable, l’éliminer aussi. Si sa solution optimale satisfait toutes les contraintes d’intégralité, mettre à jour la meilleure solution si elle est meilleure, puis fermer le nœud. Sinon, choisir une variable fractionnaire qui doit être entière et créer deux enfants. Mettre à jour les bornes globales. Répéter jusqu’à épuisement de la liste ou égalité des bornes avec une solution réalisable connue.
+
+\newpage
+
+\section{Illustration des deux premières branches}
+
+
+Dans le problème du support, P0 donne $x_1$=3,75 et $x_2$=1,25. La séparation sur $x_1$ donne P1 : $x_1$$\le$3 et P2 : $x_1$$\ge$4. En P1, le point (3,2) atteint Z=23, admissible et optimal dans P1. Mais l’existence d’un optimum entier dans P1 ne suffit pas à prouver qu’il est global : P2 doit être évalué, ou une borne valide doit permettre de le couper. Sa relaxation donne (4,5/6), Z=70/3, encore au-dessus de 23. On peut poursuivre la séparation sur $x_2$.
+
+\section{Pourquoi la méthode est exacte}
+
+
+À chaque séparation, les enfants couvrent toutes les solutions entières du parent. Une borne valide ne supprime jamais une solution strictement meilleure que l’incumbent (meilleure solution connue). Ces deux propriétés préservent la recherche de l’optimum. Quand toutes les branches sont fermées avec justification et qu’une solution réalisable existe, celle-ci est optimale. Si aucune solution n’existe et toutes les branches sont prouvées irréalisables, le problème est irréalisable. Un arrêt imposé par une limite de temps ou de nœuds ne constitue pas une preuve.
+
+\newpage
+
+\section{Exercices d’application}
+
+
+\subsection{Exercice 1}
+
+
+Maximiser $x_1$+$x_2$ sous 2$x_1$+2$x_2$$\le$5, $x_1$,$x_2$ entiers non négatifs. Que faut-il faire après une relaxation donnant (2,5 ; 0) ?
+
+\subsection{Exercice 2}
+
+
+Donner deux autres solutions optimales de ce problème.
+
+\subsection{Exercice 3}
+
+
+Maximiser $Z=3x+2y$, $2x+y\le7$, $x,y\in\mathbb Z_+$, et $y\le2$. Déterminer les enfants du premier nœud et les résoudre.
+
+\newpage
+
+\section{Corrigés détaillés}
+
+
+\subsection{Exercice 1}
+
+
+1. La relaxation fournit la borne supérieure 5/2.
+
+2. $x_1$=5/2 est fractionnaire, donc les enfants imposent $x_1$$\le$2 ou $x_1$$\ge$3.
+
+3. La seconde branche consomme au moins 6 unités alors que la capacité est 5.
+
+4. Une solution entière de valeur 2 existe : (2,0). Comme Z est entier, aucune valeur strictement comprise entre 2 et 2,5 n’est possible.
+
+\subsection{Exercice 2}
+
+
+(0,2) et (1,1) donnent Z=2 et satisfont 2$x_1$+2$x_2$=4$\le$5.
+
+\subsection{Exercice 3}
+
+
+La relaxation maximise $y$ à 2 et $x$ à $5/2$, donnant $Z=23/2$. Branche $x\le2$: $(2,2)$ donne 10. Branche $x\ge3$: $(3,1)$ donne 11. Les deux optima relaxés sont entiers : $Z^*=11$.
+
+\section*{Références bibliographiques}
+
+\addcontentsline{toc}{section}{Références bibliographiques}
+
+LESLOUS, UMMTO, M1 ISI, \textit{Chapitre 1 : Optimisation en nombres entiers}, pp. 1--11. Exercices complémentaires et corrections numériques : adaptation pédagogique de la plateforme.
+
+\end{document}

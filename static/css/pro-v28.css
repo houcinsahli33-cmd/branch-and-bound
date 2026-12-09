@@ -1,0 +1,88 @@
+/* V28 Professional — shared design layer, intentionally excludes header/footer. */
+body.public-shell{--bb28-border:#d7e6dd;--bb28-ink:#132e28;--bb28-green:#087e2a;--bb28-shadow:0 3px 14px #153b2510;--bb28-radius:15px}
+.public-shell .dash-main{color:var(--bb28-ink);background:#f5f9f6!important}
+.public-shell .dash-main :is(.dash-card,.stat,.learn-card,.ex-card,.v19-card,.bb-about-card){min-width:0;border:1px solid var(--bb28-border);border-radius:var(--bb28-radius);box-shadow:var(--bb28-shadow);background:#fff}
+.public-shell .dash-main :is(.dash-hero,.learn-banner,.ex-banner,.bb-about-hero,.atelier-head){border-radius:16px;border:1px solid #d4e8d9;box-shadow:0 2px 10px #173f2609}
+.public-shell .dash-main :is(.dash-card,.learn-card,.ex-card,.v19-card,.bb-about-card) :is(h2,h3,.v19-title){letter-spacing:-.025em;color:#102d25;overflow-wrap:anywhere}
+.public-shell .dash-main :is(.dash-card,.learn-card,.ex-card,.v19-card,.bb-about-card) p{line-height:1.5}
+.public-shell .dash-main :is(button,input,select,textarea):focus-visible,.public-shell dialog :is(button,input,select,textarea):focus-visible{outline:3px solid #42ad68;outline-offset:2px}
+.public-shell .dash-main :is(.v19-button,.work-button,.ex-action,.learn-tools button){border-radius:9px}
+.public-shell .dash-main :is(.work-table,.ex-data-table){font-variant-numeric:tabular-nums}
+.public-shell .dash-main :is(.work-scroll,.v25-list-scroll,.v20-formula-scroll){max-width:100%;overflow:auto;overscroll-behavior-inline:contain}
+.public-shell .dash-main :is(.v25-grid,.v25-stack,.v19-stack,.v20-relax,.ex-grid,.learn-grid,.bb-about-grid)>*{min-width:0}
+.public-shell .dash-main :is(.v22-formula,.v25-node-info,.v25-submodel,.v25-comment){overflow-wrap:anywhere;min-width:0}
+.public-shell .dash-main .v25-node-info{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.public-shell .dash-main .v25-node-info>div{min-width:0;overflow-wrap:anywhere}
+.public-shell .dash-main .v25-node-info>div>div{flex-wrap:wrap}
+/* Large diagrams scroll independently; no fit-to-tiny-screen clipping. */
+.public-shell .bb28-tree-viewport{display:block!important;min-width:0;max-width:100%;width:100%;overflow:auto!important;overscroll-behavior:contain;scrollbar-gutter:auto;max-height:clamp(340px,62vh,680px)!important;min-height:0!important;background:#f3faf5;border:1px solid #d6e9db;border-radius:12px;padding:0!important;text-align:center}
+.public-shell .bb28-tree-viewport .bb28-tree-svg{display:block;flex:none;max-width:none!important;max-height:none!important;margin:0 auto!important;vertical-align:top;box-sizing:content-box}
+.public-shell .bb28-tree-svg .tree-node{cursor:pointer;outline:none}.public-shell .bb28-tree-svg .tree-node:hover>rect:nth-of-type(2),.public-shell .bb28-tree-svg .tree-node:focus-visible>rect:nth-of-type(2){stroke:#063d24;stroke-width:3}
+.public-shell .bb28-export{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;margin:5px 0;flex-wrap:wrap;flex:none}
+.public-shell .bb28-export button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:6px 10px;border:1px solid #c5dfcd;border-radius:8px;background:linear-gradient(#fff,#e9f7ed);color:#075b28;font:700 12px/1.15 Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.public-shell .bb28-export button:hover{background:#d7f0df}.public-shell .bb28-export button:disabled{opacity:.6;cursor:wait}.public-shell .bb28-export span{font-size:12px;color:#315c43;max-width:100%;overflow-wrap:anywhere}
+.public-shell .v25-tools,.public-shell .v19-tree-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+.public-shell .v25-legend{flex-wrap:wrap;line-height:1.4;gap:7px 12px;padding:5px 0;font-size:12px}
+.public-shell .v25-list-scroll{max-height:420px;overscroll-behavior:contain}
+.public-shell .v25-list thead{position:sticky;top:0;z-index:1}
+.public-shell .v25-list td{overflow-wrap:anywhere}
+.public-shell .v25-grid .v25-tabs button{white-space:normal;overflow-wrap:anywhere;min-width:0}
+/* Node details: adaptive dialog, independent scroll and larger readable tables. */
+.public-shell #node-dialog{width:min(1160px,calc(100vw - 28px))!important;max-width:calc(100vw - 28px)!important;max-height:calc(100dvh - 28px)!important;padding:0!important;border:2px solid white;border-radius:18px;background:#fff;box-shadow:0 20px 65px #09271b55;overflow:auto!important}
+.public-shell #node-dialog[data-mode=tree]{width:min(1500px,calc(100vw - 28px))!important}
+.public-shell #node-dialog::backdrop{background:#10251c91}
+.public-shell #node-dialog .work-dialog-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px!important;background:linear-gradient(115deg,#06392e,#087f29 72%,#0c542b)!important;color:#fff;border:0}
+.public-shell #node-dialog .work-dialog-head h2{font-size:clamp(19px,2vw,27px);color:white;margin:0;line-height:1.25;overflow-wrap:anywhere}
+.public-shell #node-dialog .work-dialog-head button{flex:none;color:#135d30;background:#fff;border-radius:9px;padding:8px 12px}
+.public-shell #node-content{padding:clamp(10px,1.5vw,22px)!important;max-height:none!important;overflow:visible!important;display:grid;gap:12px;min-width:0}
+.public-shell #node-content .v19-card{border-radius:12px;border:1px solid #d6e7dc;min-width:0;padding:12px;box-shadow:none;background:#fff}
+.public-shell #node-content .v24-modal-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;background:#eff8f1;border:1px solid #dcece0;padding:8px;border-radius:10px}
+.public-shell #node-content .v24-modal-nav select{max-width:100%;min-width:0;padding:8px;border:1px solid #b9d9c4;border-radius:8px;background:#fff}
+.public-shell #node-content .v19-two{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.public-shell #node-content .work-scroll{max-width:100%;overflow:auto!important}
+.public-shell #node-content .bb28-tree-viewport{max-height:60dvh!important}
+/* Help and contact: consistent sizes, readable input and local scroll on short displays. */
+.public-shell .bb-contact-dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border-radius:20px;overscroll-behavior:contain}
+.public-shell .bb-help-dialog{width:min(820px,calc(100vw - 24px))}
+.public-shell .bb-contact-head{position:sticky;top:0;z-index:2;min-height:0;padding:16px 22px;gap:16px}
+.public-shell .bb-help-dialog .bb-contact-head{min-height:0;padding:17px 22px;gap:16px}
+.public-shell .bb-help-dialog .bb-contact-icon{width:66px;height:66px;border-radius:16px}.public-shell .bb-help-dialog .bb-contact-icon svg{width:42px;height:42px}
+.public-shell .bb-contact-head h2,.public-shell .bb-help-dialog .bb-contact-head h2{font-size:clamp(21px,2.3vw,30px);line-height:1.18}.public-shell .bb-contact-head p{font-size:14px}
+.public-shell .bb-help-intro{gap:12px}.public-shell .bb-help-intro p{line-height:1.5;font-size:15px}
+.public-shell .bb-help-dialog textarea{min-height:105px;font-size:16px;resize:vertical}
+.public-shell .bb-message-fields{min-width:0}.public-shell .bb-message-fields :is(input:not([type=file]),select,textarea){font-size:15px;min-height:42px;max-width:100%;border-color:#c4d8cc!important}
+.public-shell .bb-message-fields textarea{min-height:100px;resize:vertical}.public-shell .bb-contact-actions .bb-contact-btn{min-height:44px;line-height:1.25;white-space:normal}
+.public-shell .bb-message-aside{border-right:1px solid #d9e9de}.public-shell .bb-contact-status{overflow-wrap:anywhere}
+@media(min-width:1201px){.public-shell .v25-tree-stage{grid-template-columns:minmax(210px,.8fr) minmax(0,1.65fr) minmax(300px,1.25fr)}.public-shell .v25-replay{grid-template-columns:minmax(240px,.8fr) minmax(0,1.45fr) minmax(0,1.05fr)}}
+@media(max-width:1200px){.public-shell .v25-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.public-shell .v25-grid>:last-child{grid-column:1/-1}.public-shell .v25-tree-stage .v25-details{width:100%}}
+@media(max-width:800px){.public-shell .v25-grid{grid-template-columns:minmax(0,1fr)}.public-shell .v25-grid>:last-child{grid-column:auto}.public-shell #node-content .v19-two{grid-template-columns:minmax(0,1fr)}.public-shell #node-dialog .work-dialog-head{padding:10px!important}.public-shell #node-dialog .work-dialog-head button{font-size:12px}.public-shell .v25-node-info{grid-template-columns:minmax(0,1fr)!important}.public-shell .v25-list-scroll{max-height:300px}.public-shell .bb28-tree-viewport{max-height:60vh!important}.public-shell .bb-contact-head,.public-shell .bb-help-dialog .bb-contact-head{padding:12px;gap:10px}.public-shell .bb-help-dialog .bb-contact-icon{width:46px;height:46px}.public-shell .bb-help-dialog .bb-contact-icon svg{width:29px;height:29px}.public-shell .bb-help-intro p{font-size:14px}.public-shell .bb-help-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.public-shell .bb-message-dialog .bb-contact-actions{grid-template-columns:minmax(0,1fr);gap:8px}.public-shell .bb-contact-head>div{padding-right:35px}}
+@media print{.bb28-export{display:none!important}.public-shell .bb28-tree-viewport{overflow:visible!important;max-height:none!important}.public-shell .bb28-tree-viewport .bb28-tree-svg{width:100%!important;min-width:0!important;height:auto!important}}
+/* V28.1 — natural dashboard density, legible diagrams and real fit controls. */
+.public-shell .v25-grid{align-items:start;gap:14px}
+.public-shell .v25-stack>.v19-card:last-child{flex:0 0 auto}
+.public-shell .v25-grid .v19-card{padding:14px;gap:9px}
+.public-shell .v25-tree-card{align-self:start}
+.public-shell .v25-grid .v25-tree-card .bb28-tree-viewport{max-height:clamp(360px,65vh,720px)!important;flex:0 0 auto!important;min-height:0!important;overflow:auto!important}
+.public-shell .bb28-tree-viewport .bb28-tree-svg{min-height:0!important}
+.public-shell .bb28-tree-viewport{background:#f3faf5}
+.public-shell .v25-results .v19-chart.bb281-bounds,.public-shell .bb281-bounds{display:block;width:100%;height:auto;max-height:none!important;min-height:0!important;aspect-ratio:595/282}
+.public-shell .bb281-bound-legend{justify-content:flex-start;gap:8px 14px;font-size:12px!important;margin:5px 0 0;line-height:1.4}
+.public-shell .bb281-bound-legend .bb281-raw{color:#2477a9}.public-shell .bb281-chart-note{font-size:12px!important;color:#4c6858;margin:5px 0 0!important}
+.public-shell .bb281-optimum{display:grid;gap:5px;text-align:center;padding:13px;background:#f0f7f1;border:1px solid #d4e6d8}
+.public-shell .bb281-optimum.is-optimal{background:linear-gradient(125deg,#effcef,#e0f7dc);border-color:#b4e2b5}
+.public-shell .bb281-optimum strong{font-size:clamp(24px,2.7vw,40px);line-height:1.15;color:#087e2a;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.public-shell .bb281-optimum>span{font-size:13px;font-weight:700;color:#355b44}.public-shell .bb281-optimum>div{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.public-shell .bb281-region-card .v19-region-svg{width:100%;height:auto;max-height:none!important}
+.public-shell .bb281-region-card .v19-plot-legend{font-size:12px;gap:5px}
+.public-shell .v25-kpi strong{font-variant-numeric:tabular-nums;min-height:46px}
+.public-shell .v25-summary{padding:8px 0;line-height:1.55}
+.public-shell .v25-result-actions{gap:8px;flex-wrap:wrap}
+.public-shell .v25-result-actions>.v19-button{min-height:42px;flex:1 1 auto}
+.public-shell #node-dialog .v19-two{align-items:start}.public-shell #node-dialog .v24-modal-nav{margin:0}.public-shell #node-content .v19-card p{line-height:1.55;overflow-wrap:anywhere}
+.public-shell .bb-contact-dialog .bb-contact-head{box-shadow:0 3px 10px #123e2720}.public-shell .bb-contact-dialog :is(input,textarea,select){line-height:1.4}.public-shell .bb-contact-dialog .bb-contact-actions{gap:10px}
+@media(min-width:1201px){.public-shell .v25-results{grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr) minmax(0,1.2fr)}}
+@media(min-width:801px) and (max-width:1200px){.public-shell .v25-results{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.public-shell .v25-results>:last-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.public-shell .v25-results>:last-child>:first-child{grid-row:span 2}}
+@media(max-width:800px){.public-shell .v25-grid .v19-card{padding:11px}.public-shell .v25-results .v25-tree-card{order:-1}.public-shell .v25-grid .v25-tree-card .bb28-tree-viewport{max-height:56vh!important}.public-shell .v25-result-actions>.v19-button{flex:1 1 45%}.public-shell .bb281-optimum strong{font-size:30px}}
+.public-shell .bb281-tree-column{min-width:0}.public-shell .bb281-result-nodes .v25-list-scroll{max-height:255px}.public-shell .bb281-result-nodes .v25-list td{font-size:13px}.public-shell .bb281-result-nodes .v19-muted{font-size:12px!important;margin-top:8px!important}
+@media(max-width:800px){.public-shell .v25-results .bb281-tree-column{order:-1}}
+.public-shell .bb281-tree-column>.v25-tree-card{align-self:stretch;width:100%;min-width:0;max-width:100%;box-sizing:border-box}

@@ -1,0 +1,47 @@
+.venv/
+__pycache__/
+*.pyc
+instance/
+.env
+build/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Configuration privee
+.env
+.env.*
+!.env.example
+
+# Bases de donnees
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite3-*
+private/
+instance/
+
+# Fichiers utilisateurs
+uploads/
+attachments/
+
+# Fichiers temporaires
+*.log
+*.zip
+.vscode/
+.idea/
+Thumbs.db
+
+
+# Documentation privee
+*.md
+
+# Tests locaux
+tests/
+test_*.py
+*_test.py
+

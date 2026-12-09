@@ -1,0 +1,142 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=14pt,headsep=9pt,footskip=19pt]{geometry}
+\usepackage{xcolor,amsmath,booktabs,array,enumitem,titlesec,fancyhdr,lastpage,tikz,hyperref}
+\definecolor{navy}{HTML}{162B44}\definecolor{accent}{HTML}{007A3B}\definecolor{pale}{HTML}{F2F4F3}\definecolor{rulegray}{HTML}{C4CCD2}
+\hypersetup{hidelinks,pdftitle={Séparation et arbre de recherche},pdfauthor={Branch and Bound}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt,topsep=4pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{16.2}{19}\selectfont}{\thesection.}{.65em}{}[\vspace{3pt}\titlerule]
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\fontsize{13.5}{16}\selectfont}{\thesubsection.}{.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{10.3}{12}\selectfont BRANCH AND BOUND\quad |\quad Recherche opérationnelle}
+\fancyhead[R]{\sffamily\fontsize{10.3}{12}\selectfont Optimisation entière}
+\fancyfoot[L]{\sffamily\fontsize{10.3}{12}\selectfont Chapitre 04\quad |\quad Support de cours}
+\fancyfoot[R]{\sffamily\fontsize{10.3}{12}\selectfont Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{.5pt}\renewcommand{\footrulewidth}{.5pt}
+\newcommand{\note}[2]{\par\smallskip\noindent\fcolorbox{rulegray}{pale}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textsf{\textbf{\color{navy}#1.}} #2}}\par\smallskip}
+\newcommand{\model}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\newcommand{\cover}{\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{16.2}{19}\selectfont,text=navy] at (65.2,66) {BRANCH AND \textcolor{accent}{BOUND}};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont] at (530.1,71) {SUPPORT PÉDAGOGIQUE};
+\draw[navy,line width=.65pt] (65.2,111)--(530.1,111);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.5}{16}\selectfont,text=accent] at (65.2,118) {RECHERCHE OPÉRATIONNELLE};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{45}{52}\selectfont,text=navy] at (65.2,264) {Chapitre 04};
+\node[anchor=north west,inner sep=0pt,text width=465pt,font=\sffamily\bfseries\fontsize{23.4}{28}\selectfont,text=navy] at (65.2,339) {Séparation et arbre de recherche};
+\draw[accent,line width=1.4pt] (65.2,405)--(150,405);
+\node[anchor=north west,inner sep=0pt,font=\fontsize{14.3}{17}\selectfont] at (65.2,440) {Cours, méthodes et exercices d’application corrigés};
+\draw[rulegray,fill=pale,line width=.5pt] (65.2,500) rectangle (530.1,568);
+\node[font=\fontsize{14.3}{17}\selectfont] at (297.6,534) {$\displaystyle \operatorname{opt} Z=\sum_{j=1}^n c_jx_j,\qquad x_j\in\mathbb{Z}_+$};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (65.2,739) {COLLECTION OPTIMISATION ENTIÈRE};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (530.1,739) {CHAPITRE 04 / 9};
+\draw[navy,line width=.65pt] (65.2,774)--(530.1,774);
+\end{scope}\end{tikzpicture}\null\newpage}
+
+\begin{document}\cover
+
+\tableofcontents
+
+\vspace{12pt}
+
+\note{Convention commune}{Les variables du solveur sont non négatives. BI et BS encadrent l’optimum.}
+
+\newpage
+
+\section{Objectifs et notions fondamentales}
+
+
+Une variable devant être entière mais dont la valeur relaxée est fractionnaire permet de diviser le domaine entier en deux ensembles disjoints.
+
+
+
+Construire les nœuds enfants et conserver la relation parent-enfant.
+
+\begin{center}\begin{minipage}{.9\linewidth}\centering $x_j$ $\le$ $\lfloor$$x_j^*$$\rfloor$\par ou\par $x_j$ $\ge$ $\lceil$$x_j^*$$\rceil$\end{minipage}\end{center}
+
+\section{Plancher et plafond}
+
+
+Si une variable entière prend une valeur relaxée v non entière, tout entier est soit $\le$ $\lfloor$v$\rfloor$ soit $\ge$ $\lceil$v$\rceil$. Ces ensembles sont disjoints, et leur union contient tous les entiers. Exemple : v=2,4 donne x$\le$2 ou x$\ge$3. Les points de l’intervalle ouvert (2,3) sont exclus, mais aucun entier n’est perdu. Il ne faut pas imposer x=2 ou x=3 : d’autres valeurs entières peuvent être nécessaires.
+
+\section{Construire et lire un arbre}
+
+
+La racine P0 contient les contraintes originales. Chaque arête porte une contrainte de séparation ; chaque nœud enfant conserve toutes les contraintes du chemin depuis la racine. Si P2 impose $x_1$$\ge$4 puis crée P3 avec $x_2$$\le$0, P3 contient les deux restrictions en plus des contraintes initiales. Une contrainte de branchement n’est jamais ajoutée à la branche sœur. Le niveau est la profondeur du nœud ; le statut indique si le sous-problème est actif, séparé, entier, irréalisable ou élagué.
+
+\newpage
+
+\section{Séparation dans l’exemple}
+
+
+En P2, $x_1$=4 et $x_2$=5/6. Le plancher de 5/6 vaut 0, son plafond vaut 1. P3 impose $x_2$$\le$0 ; avec la non-négativité, $x_2$=0. Les contraintes donnent 4$\le$$x_1$$\le$4,5 et Z$\le$22,5. P4 impose $x_2$$\ge$1 : avec $x_1$$\ge$4, la consommation est au moins 46, supérieure à 45. P4 est donc vide. On a éliminé tout le sous-problème P2 en conservant toutes ses solutions entières possibles dans la partition.
+
+\begin{center}\begin{tikzpicture}[level distance=16mm,every node/.style={draw=accent,rounded corners=2pt,align=center,font=\small,inner sep=5pt},level 1/.style={sibling distance=65mm},level 2/.style={sibling distance=38mm},edge from parent/.style={draw,->,gray!80}]
+\node {$P_0$\\$Z=95/4$} child {node {$P_1$\\$Z=23$} edge from parent node[left,draw=none]{$x_1\le3$}} child {node {$P_2$\\$Z=70/3$} child {node {$P_3$\\$Z=45/2$} edge from parent node[left,draw=none]{$x_2\le0$}} child {node {$P_4$\\$\varnothing$} edge from parent node[right,draw=none]{$x_2\ge1$}} edge from parent node[right,draw=none]{$x_1\ge4$}};
+\end{tikzpicture}\end{center}
+
+Figure 1. Arbre du problème de référence, sans resserrement anticipé.
+
+\section{Choisir la variable de séparation}
+
+
+Seules les variables dont le domaine impose l’intégralité sont candidates. Si une variable continue vaut 1,7, elle peut être parfaitement admissible. Pour une binaire fractionnaire, les branches sont x=0 et x=1. Choisir la première variable fractionnaire ou celle dont la partie fractionnaire est la plus proche de 0,5 sont des heuristiques ; elles influencent la taille de l’arbre, pas la validité de la partition. En calcul flottant, utiliser une tolérance d’intégralité raisonnable et vérifier les solutions avant de les retenir.
+
+\newpage
+
+\section{Exercices d’application}
+
+
+\subsection{Exercice 1}
+
+
+Une relaxation donne $x_1$=2,4, $x_2$=1,7 et $x_3$=0,8. Seules $x_1$ et $x_3$ doivent être entières. Donner une séparation valide.
+
+\subsection{Exercice 2}
+
+
+Si $x_3$ est binaire, que signifient les deux branches ?
+
+\subsection{Exercice 3}
+
+
+Un nœud impose déjà $x_1\ge2$ et $x_2\le5$. Sa relaxation donne $x_1=3.2$, $x_2=4.6$. Construire les enfants en choisissant la variable la plus fractionnaire.
+
+\newpage
+
+\section{Corrigés détaillés}
+
+
+\subsection{Exercice 1}
+
+
+1. Identifier les seules variables entières : $x_1$ et $x_3$.
+
+2. Calculer plancher et plafond pour chacune : (2,3) et (0,1).
+
+3. Créer deux enfants en utilisant une seule de ces paires.
+
+4. Garder toutes les contraintes du parent. Aucune contrainte d’intégralité ne porte sur $x_2$.
+
+\subsection{Exercice 2}
+
+
+Avec 0$\le$$x_3$$\le$1, $x_3$$\le$0 impose $x_3$=0 et $x_3$$\ge$1 impose $x_3$=1. Les deux choix épuisent le domaine binaire.
+
+\subsection{Exercice 3}
+
+
+Les distances à l’entier le plus proche valent 0.2 et 0.4. On peut choisir $x_2$. Les enfants héritent de $x_1\ge2$, $x_2\le5$ et ajoutent respectivement $x_2\le4$ et $x_2\ge5$. Chaque point entier parent appartient exactement à un enfant.
+
+\section*{Références bibliographiques}
+
+\addcontentsline{toc}{section}{Références bibliographiques}
+
+LESLOUS, UMMTO, M1 ISI, \textit{Chapitre 1 : Optimisation en nombres entiers}, pp. 1--11. Exercices complémentaires et corrections numériques : adaptation pédagogique de la plateforme.
+
+\end{document}

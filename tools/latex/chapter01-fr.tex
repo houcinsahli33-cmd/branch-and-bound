@@ -1,0 +1,155 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=14pt,headsep=9pt,footskip=19pt]{geometry}
+\usepackage{xcolor,amsmath,booktabs,array,enumitem,titlesec,fancyhdr,lastpage,tikz,hyperref}
+\definecolor{navy}{HTML}{162B44}\definecolor{accent}{HTML}{007A3B}\definecolor{pale}{HTML}{F2F4F3}\definecolor{rulegray}{HTML}{C4CCD2}
+\hypersetup{hidelinks,pdftitle={Introduction à l’optimisation en nombres entiers},pdfauthor={Branch and Bound}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt,topsep=4pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{16.2}{19}\selectfont}{\thesection.}{.65em}{}[\vspace{3pt}\titlerule]
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\fontsize{13.5}{16}\selectfont}{\thesubsection.}{.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{10.3}{12}\selectfont BRANCH AND BOUND\quad |\quad Recherche opérationnelle}
+\fancyhead[R]{\sffamily\fontsize{10.3}{12}\selectfont Optimisation entière}
+\fancyfoot[L]{\sffamily\fontsize{10.3}{12}\selectfont Chapitre 01\quad |\quad Support de cours}
+\fancyfoot[R]{\sffamily\fontsize{10.3}{12}\selectfont Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{.5pt}\renewcommand{\footrulewidth}{.5pt}
+\newcommand{\note}[2]{\par\smallskip\noindent\fcolorbox{rulegray}{pale}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textsf{\textbf{\color{navy}#1.}} #2}}\par\smallskip}
+\newcommand{\model}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\newcommand{\cover}{\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{16.2}{19}\selectfont,text=navy] at (65.2,66) {BRANCH AND \textcolor{accent}{BOUND}};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont] at (530.1,71) {SUPPORT PÉDAGOGIQUE};
+\draw[navy,line width=.65pt] (65.2,111)--(530.1,111);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.5}{16}\selectfont,text=accent] at (65.2,118) {RECHERCHE OPÉRATIONNELLE};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{45}{52}\selectfont,text=navy] at (65.2,264) {Chapitre 01};
+\node[anchor=north west,inner sep=0pt,text width=465pt,font=\sffamily\bfseries\fontsize{23.4}{28}\selectfont,text=navy] at (65.2,339) {Introduction à l’optimisation en nombres entiers};
+\draw[accent,line width=1.4pt] (65.2,405)--(150,405);
+\node[anchor=north west,inner sep=0pt,font=\fontsize{14.3}{17}\selectfont] at (65.2,440) {Cours, méthodes et exercices d’application corrigés};
+\draw[rulegray,fill=pale,line width=.5pt] (65.2,500) rectangle (530.1,568);
+\node[font=\fontsize{14.3}{17}\selectfont] at (297.6,534) {$\displaystyle \operatorname{opt} Z=\sum_{j=1}^n c_jx_j,\qquad x_j\in\mathbb{Z}_+$};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (65.2,739) {COLLECTION OPTIMISATION ENTIÈRE};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (530.1,739) {CHAPITRE 01 / 9};
+\draw[navy,line width=.65pt] (65.2,774)--(530.1,774);
+\end{scope}\end{tikzpicture}\null\newpage}
+\begin{document}\cover
+\tableofcontents
+\vspace{12pt}
+\note{Convention commune}{$\mathbb Z_+=\{0,1,2,\ldots\}$. Le solveur traite des modèles linéaires à variables non négatives. Les exemples et exercices complémentaires sont distingués du support original.}
+\newpage
+\section{Objectifs et notions fondamentales}
+L'optimisation en nombres entiers constitue une extension de l'optimisation classique adaptée aux décisions indivisibles. Une entreprise peut produire trois machines, mais pas trois machines et demie. Le modèle doit représenter cette restriction, même si une solution fractionnaire paraît économiquement avantageuse.
+
+À la fin du chapitre, l'étudiant doit savoir identifier les variables et leurs domaines, traduire un énoncé en programme linéaire en nombres entiers (PLNE), reconnaître les modèles purs, binaires et mixtes, puis vérifier la faisabilité et l'optimalité d'une petite instance.
+\subsection{Les trois éléments du modèle}
+\begin{enumerate}
+\item Les variables de décision $x_j$ représentent les quantités inconnues et leur domaine autorisé.
+\item La fonction objectif mesure un bénéfice à maximiser ou un coût à minimiser.
+\item Les contraintes décrivent les capacités, les exigences et les relations entre décisions.
+\end{enumerate}
+\subsection{Formulation générale}
+Pour $n$ variables et $m$ contraintes, le modèle entier pur du support s'écrit
+\begin{equation} \max\text{ ou }\min\quad Z=c^Tx=\sum_{j=1}^{n}c_jx_j.\end{equation}
+\begin{equation} Ax\le b,\qquad x\in\mathbb Z^n.\end{equation}
+Dans notre solveur, on impose en outre $x_j\ge0$. Les contraintes peuvent également être de type $\ge$ ou $=$. Cette extension ne change pas la nature linéaire du modèle.
+\begin{center}\begin{tabular}{cl}\toprule Symbole & Signification\\\midrule
+$x_j$ & Variable de décision\\ $c_j$ & Gain ou coût unitaire\\ $a_{ij}$ & Contribution de $x_j$ à la contrainte $i$\\ $b_i$ & Second membre : ressource, besoin ou bilan\\ $Z$ & Valeur du critère\\\bottomrule\end{tabular}\end{center}
+\subsection{Hypothèses et limites}
+La proportionnalité et l'additivité imposent des coefficients constants. Les produits de variables et les puissances ne sont pas des expressions linéaires. Lorsque toutes les variables sont entières, le domaine est discret ; pour un modèle mixte, il peut contenir des composantes continues. De nombreuses familles de PLNE sont NP-difficiles : un algorithme exact peut nécessiter une exploration importante.
+\note{À retenir}{Le simplexe résout la relaxation linéaire. Il ne garantit pas, à lui seul, que les variables soumises à l'intégralité prennent des valeurs entières.}
+\newpage
+\section{De l'énoncé au modèle mathématique}
+\subsection{Méthode de modélisation}
+Commencer par définir les unités des inconnues. Identifier ensuite le sens de l'optimisation et traduire chaque restriction séparément. Enfin, préciser quelles variables sont entières, binaires ou continues. Une capacité limite une consommation ; un bénéfice unitaire intervient dans l'objectif, pas nécessairement dans les contraintes.
+\begin{center}\begin{tabular}{ll}\toprule Expression de l'énoncé & Traduction habituelle\\\midrule Au plus, capacité maximale & $a^Tx\le b$\\ Au moins, demande minimale & $a^Tx\ge b$\\ Exactement, bilan & $a^Tx=b$\\ Choisir ou ne pas choisir & $x_j\in\{0,1\}$\\ Quantité indivisible & $x_j\in\mathbb Z_+$\\\bottomrule\end{tabular}\end{center}
+\subsection{Exemple 0.1 du cours : production}
+Le support de la professeure (p. 3) présente deux produits $P_1$ et $P_2$. Les profits unitaires sont 3 et 5 unités monétaires. Chaque unité de $P_1$ consomme deux heures et une unité de matière ; chaque unité de $P_2$ consomme quatre heures et trois unités de matière. On dispose de 20 heures et de 15 unités de matière.
+\begin{center}\begin{tabular}{lrrr}\toprule & $P_1$ & $P_2$ & Disponibilité\\\midrule Travail (heures) & 2 & 4 & 20\\ Matière (unités)&1&3&15\\ Profit unitaire &3&5& --\\\bottomrule\end{tabular}\end{center}
+Posons $x_1$ et $x_2$ les nombres de produits à fabriquer. Le modèle original est conservé :
+\model{\max\quad Z&=3x_1+5x_2\\2x_1+4x_2&\le20\\x_1+3x_2&\le15\\x_1,x_2&\in\mathbb Z_+.}
+Le point $(2,3)$ est admissible : il consomme $2(2)+4(3)=16$ heures et $2+3(3)=11$ unités de matière, et rapporte 21. Le point $(4,4)$ est interdit, car il consomme 24 heures et 16 unités de matière. L'intégralité ne dispense donc pas de vérifier les contraintes.
+\subsection{Écriture matricielle}
+\[c^T=\begin{pmatrix}3&5\end{pmatrix},\quad A=\begin{pmatrix}2&4\\1&3\end{pmatrix},\quad b=\begin{pmatrix}20\\15\end{pmatrix},\quad x=\begin{pmatrix}x_1\\x_2\end{pmatrix}.\]
+L'écriture $Ax\le b$ rassemble les deux contraintes sans les modifier. L'ordre des colonnes doit rester identique à celui des variables.
+\newpage
+\section{Domaine admissible et intégralité}
+\subsection{Lecture graphique du modèle de production}
+La relaxation remplace $x_1,x_2\in\mathbb Z_+$ par $x_1,x_2\in\mathbb R_+$. Les droites frontières sont $x_1+2x_2=10$ et $x_1+3x_2=15$. La première est suffisante dans le premier quadrant, puisque $x_2\le5$ implique $x_1+3x_2\le10+5=15$. Les deux droites se rencontrent en $(0,5)$.
+\begin{center}
+\begin{tikzpicture}[x=.48cm,y=.58cm,>=stealth]
+\fill[accent!12] (0,0)--(10,0)--(0,5)--cycle;
+\draw[step=1,gray!20,very thin] (0,0) grid (11,6);
+\draw[->] (0,0)--(11.5,0) node[right]{$x_1$};\draw[->] (0,0)--(0,6.3) node[above]{$x_2$};
+\foreach \x in {0,1,...,10}{\pgfmathtruncatemacro{\m}{floor((10-\x)/2)}\foreach \y in {0,...,\m}{\fill[accent] (\x,\y) circle(1.5pt);}}
+\draw[navy,thick] (0,5)--(10,0);\draw[accent,dashed,thick] (0,5)--(11,1.333);
+\foreach \x in {2,4,6,8,10}{\node[below] at (\x,0){\small\x};}\foreach \y in {1,2,3,4,5}{\node[left] at (0,\y){\small\y};}
+\filldraw[navy] (10,0) circle(3pt) node[above right]{\small $(10,0)$};\node[navy,anchor=west] at (4.4,3.1){\small $x_1+2x_2=10$};\node[accent,anchor=west] at (4.4,4.2){\small $x_1+3x_2=15$};
+\end{tikzpicture}
+
+{\small Figure 1. Domaine relaxé (zone colorée) et solutions entières (points).}
+\end{center}
+\subsection{Calcul et certification de l'optimum}
+\begin{center}\begin{tabular}{cr}\toprule Sommet & $Z=3x_1+5x_2$\\\midrule $(0,0)$&0\\$(10,0)$&30\\$(0,5)$&25\\\bottomrule\end{tabular}\end{center}
+Pour toute solution admissible, $3x_1+5x_2\le3x_1+6x_2=3(x_1+2x_2)\le30$. Le point $(10,0)$ atteint 30 et est entier. L'optimum du modèle entier est donc également 30. Il utilise 20 heures et 10 unités de matière ; il reste cinq unités de matière. Cette démonstration fournit une preuve, contrairement à la simple observation de quelques points.
+\note{Lien avec Branch and Bound}{Lorsque l'optimum de la relaxation respecte toutes les contraintes d'intégralité, aucune séparation n'est nécessaire à la racine.}
+\newpage
+\section{Modèles purs, binaires et mixtes}
+\subsection{Les trois domaines de variables}
+\begin{center}\begin{tabular}{lll}\toprule Modèle & Domaine & Exemple\\\midrule Entier pur & $x_j\in\mathbb Z_+$ & Nombre de véhicules\\ Binaire & $x_j\in\{0,1\}$ & Sélection d'un projet\\ Mixte & $x\in\mathbb Z_+^p\times\mathbb R_+^q$ & Décisions et quantités\\\bottomrule\end{tabular}\end{center}
+Une variable binaire constitue un cas particulier de variable entière. Le modèle mixte ne demande pas que les variables continues soient entières. Dans la relaxation d'une variable binaire, il faut conserver $0\le x_j\le1$.
+\subsection{Exemple complémentaire : ouverture d'une machine}
+Une machine peut être activée pour un coût fixe de 4 DA. Chaque unité produite rapporte 3 DA. La capacité est de 5 unités, et une commande impose au moins 2 unités. On choisit $y\in\{0,1\}$ (machine ouverte) et $q\in\mathbb R_+$ (quantité divisible).
+\model{\max\quad Z&=3q-4y\\q&\le5y\\q&\ge2\\y&\in\{0,1\},\quad q\ge0.}
+Si $y=0$, la capacité force $q=0$, incompatible avec la commande. Il faut donc $y=1$. Alors $2\le q\le5$ et le profit augmente avec $q$. L'optimum est $(y,q)=(1,5)$ et $Z=11$ DA. Le coefficient 5 est une capacité justifiée, et non un nombre arbitraire très grand.
+\subsection{Pourquoi l'arrondi n'est pas une méthode exacte}
+Considérons le modèle complémentaire $\min Z=x_1+x_2$, sous $2x_1+x_2\ge3$ et $x_1,x_2\in\mathbb Z_+$. La relaxation donne $(3/2,0)$, de valeur $3/2$ car $2(x_1+x_2)\ge3$. Arrondir vers le bas à $(1,0)$ viole la demande. Une solution entière admissible doit avoir $Z\ge2$, et $(1,1)$ atteint 2 : l'optimum entier vaut 2. $(2,0)$ est aussi optimal.
+\subsection{Choix d'une méthode de résolution}
+Le cours (pp. 3--5) introduit les méthodes de séparation et évaluation, les coupes planes, les méthodes hybrides et les heuristiques. Branch and Bound subdivise le problème et exploite des bornes ; les coupes planes resserrent la relaxation sans exclure les points entiers. Une heuristique peut fournir une bonne solution, mais ne constitue pas une preuve d'optimalité à elle seule.
+\newpage
+\section{Exercices d'application}
+\subsection{Exercice 1 : sélection de projets (binaire)}
+Une association dispose d'un budget de 7 unités monétaires. Trois projets ont les caractéristiques suivantes. Chaque projet est soit sélectionné, soit rejeté. On ne peut sélectionner plus de deux projets.
+\begin{center}\begin{tabular}{lrrr}\toprule Projet & A & B & C\\\midrule Coût &5&4&3\\ Gain &8&6&4\\\bottomrule\end{tabular}\end{center}
+\begin{enumerate}
+\item Définir les variables et écrire le programme de maximisation.
+\item Énumérer les choix possibles, calculer coût et gain, puis identifier l'optimum.
+\item Refaire le calcul avec un budget de 8. Expliquer pourquoi l'optimum change.
+\end{enumerate}
+\subsection{Exercice 2 : production minimale (entier pur)}
+Un atelier doit produire au moins 11 unités de service. Deux types de lots indivisibles sont disponibles : un lot A fournit 4 unités pour un coût de 5 DA ; un lot B fournit 3 unités pour un coût de 4 DA. On ne peut utiliser plus de quatre lots de chaque type.
+\begin{enumerate}
+\item Définir le modèle et les domaines des variables.
+\item Calculer une borne inférieure par relaxation ou inégalité.
+\item Pour chaque nombre possible de lots A, calculer le nombre minimal de lots B satisfaisant la demande. Trouver le coût optimal et vérifier la faisabilité.
+\item Expliquer pourquoi un arrondi indépendant ne garantit pas la solution optimale.
+\end{enumerate}
+\subsection{Exercice 3 : contrôle des domaines (mixte)}
+Un réservoir peut recevoir un volume continu $v$ de liquide. Une pompe est activée par la variable binaire $y$. Le volume ne peut dépasser 8 litres si la pompe fonctionne et vaut zéro sinon. Une livraison impose au moins 3 litres. Le coût fixe de la pompe vaut 5 DA et le coût variable 2 DA par litre.
+\begin{enumerate}
+\item Écrire le programme de minimisation.
+\item Déterminer le statut de $y=0$, puis la meilleure décision pour $y=1$.
+\item Vérifier si $(y,v)=(1,3.5)$ est admissible. Est-elle optimale ?
+\end{enumerate}
+\note{Méthode de révision}{Faire les trois exercices sans regarder les solutions. Vérifier ensuite chaque domaine, chaque contrainte et la valeur de $Z$ ; ne conclure à l'optimalité qu'avec une comparaison exhaustive ou une borne justifiée.}
+\newpage
+\section{Corrigés détaillés}
+\subsection{Correction de l'exercice 1}
+Posons $x_A,x_B,x_C\in\{0,1\}$. Le modèle est
+\model{\max Z&=8x_A+6x_B+4x_C\\5x_A+4x_B+3x_C&\le7\\x_A+x_B+x_C&\le2.}
+\begin{center}\begin{tabular}{lrrl}\toprule Choix & Coût & Gain & Faisabilité ($b=7$)\\\midrule Aucun&0&0&Oui\\A&5&8&Oui\\B&4&6&Oui\\C&3&4&Oui\\A+B&9&14&Non\\A+C&8&12&Non\\B+C&7&10&Oui\\\bottomrule\end{tabular}\end{center}
+Le choix des trois projets est exclu par la limite de deux. L'optimum est $(0,1,1)$, gain 10. Avec 8 unités de budget, $A+C$ devient admissible et donne 12, tandis que $A+B$ reste interdit. Le nouvel optimum est $(1,0,1)$.
+\subsection{Correction de l'exercice 2}
+Soient $a,b\in\{0,1,2,3,4\}$. Minimiser $Z=5a+4b$ sous $4a+3b\ge11$. Puisque $5a+4b\ge\tfrac54(4a+3b)\ge55/4=13.75$, toute solution entière coûte au moins 14 DA. Pour chaque $a$, choisir $b=\max(0,\lceil(11-4a)/3\rceil)$, car le coût croît avec $b$.
+\begin{center}\begin{tabular}{rrrrr}\toprule $a$&$b_{\min}$&Service&Coût&Admissible\\\midrule0&4&12&16&Oui\\1&3&13&17&Oui\\2&1&11&14&Oui\\3&0&12&15&Oui\\4&0&16&20&Oui\\\bottomrule\end{tabular}\end{center}
+L'optimum $(2,1)$ atteint la borne entière 14, ce qui prouve son optimalité. La relaxation $(11/4,0)$ atteint 13.75, mais arrondir à $(3,0)$ donne 15, moins bon que 14 ; arrondir à $(2,0)$ est irréalisable.
+\subsection{Correction de l'exercice 3}
+Minimiser $Z=5y+2v$, sous $v\le8y$, $v\ge3$, $y\in\{0,1\}$ et $v\ge0$. Si $y=0$, $v=0$ contredit $v\ge3$. Si $y=1$, $v\in[3,8]$ et le coût est croissant ; choisir $v=3$ donne $Z=11$. Le point $(1,3.5)$ est admissible mais coûte 12 : la variable $v$ est continue et sa valeur décimale est autorisée.
+\note{Conclusion}{Modéliser avant de résoudre ; distinguer faisabilité et optimalité. Le chapitre suivant explique comment la relaxation fournit une borne utilisable dans Branch and Bound.}
+\smallskip{\small\textit{Référence pédagogique :} LESLOUS, UMMTO, M1 ISI, \textit{Chapitre 1 : Optimisation en nombres entiers}, pp. 1--5. Les résolutions détaillées et exercices supplémentaires sont des compléments de la plateforme.}
+
+\end{document}

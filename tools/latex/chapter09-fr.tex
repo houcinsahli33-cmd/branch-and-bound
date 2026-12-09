@@ -1,0 +1,136 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=14pt,headsep=9pt,footskip=19pt]{geometry}
+\usepackage{xcolor,amsmath,booktabs,array,enumitem,titlesec,fancyhdr,lastpage,tikz,hyperref}
+\definecolor{navy}{HTML}{162B44}\definecolor{accent}{HTML}{007A3B}\definecolor{pale}{HTML}{F2F4F3}\definecolor{rulegray}{HTML}{C4CCD2}
+\hypersetup{hidelinks,pdftitle={Cas particuliers et applications},pdfauthor={Branch and Bound}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt,topsep=4pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{16.2}{19}\selectfont}{\thesection.}{.65em}{}[\vspace{3pt}\titlerule]
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\fontsize{13.5}{16}\selectfont}{\thesubsection.}{.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{10.3}{12}\selectfont BRANCH AND BOUND\quad |\quad Recherche opérationnelle}
+\fancyhead[R]{\sffamily\fontsize{10.3}{12}\selectfont Optimisation entière}
+\fancyfoot[L]{\sffamily\fontsize{10.3}{12}\selectfont Chapitre 09\quad |\quad Support de cours}
+\fancyfoot[R]{\sffamily\fontsize{10.3}{12}\selectfont Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{.5pt}\renewcommand{\footrulewidth}{.5pt}
+\newcommand{\note}[2]{\par\smallskip\noindent\fcolorbox{rulegray}{pale}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textsf{\textbf{\color{navy}#1.}} #2}}\par\smallskip}
+\newcommand{\model}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\newcommand{\cover}{\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{16.2}{19}\selectfont,text=navy] at (65.2,66) {BRANCH AND \textcolor{accent}{BOUND}};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont] at (530.1,71) {SUPPORT PÉDAGOGIQUE};
+\draw[navy,line width=.65pt] (65.2,111)--(530.1,111);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.5}{16}\selectfont,text=accent] at (65.2,118) {RECHERCHE OPÉRATIONNELLE};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{45}{52}\selectfont,text=navy] at (65.2,264) {Chapitre 09};
+\node[anchor=north west,inner sep=0pt,text width=465pt,font=\sffamily\bfseries\fontsize{23.4}{28}\selectfont,text=navy] at (65.2,339) {Cas particuliers et applications};
+\draw[accent,line width=1.4pt] (65.2,405)--(150,405);
+\node[anchor=north west,inner sep=0pt,font=\fontsize{14.3}{17}\selectfont] at (65.2,440) {Cours, méthodes et exercices d’application corrigés};
+\draw[rulegray,fill=pale,line width=.5pt] (65.2,500) rectangle (530.1,568);
+\node[font=\fontsize{14.3}{17}\selectfont] at (297.6,534) {$\displaystyle \operatorname{opt} Z=\sum_{j=1}^n c_jx_j,\qquad x_j\in\mathbb{Z}_+$};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (65.2,739) {COLLECTION OPTIMISATION ENTIÈRE};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (530.1,739) {CHAPITRE 09 / 9};
+\draw[navy,line width=.65pt] (65.2,774)--(530.1,774);
+\end{scope}\end{tikzpicture}\null\newpage}
+
+\begin{document}\cover
+
+\tableofcontents
+
+\vspace{12pt}
+
+\note{Convention commune}{Les variables du solveur sont non négatives. BI et BS encadrent l’optimum.}
+
+\newpage
+
+\section{Objectifs et notions fondamentales}
+
+
+La modélisation et le statut du problème déterminent le traitement. Les méthodes exactes se distinguent des heuristiques qui ne garantissent pas seules l’optimalité.
+
+
+
+Reconnaître les problèmes irréalisables, non bornés et les solutions multiples.
+
+\begin{center}\begin{minipage}{.9\linewidth}\centering Entier pur : x $\in$ $\mathbb Z^n$\par Binaire : x $\in$ \{0,1\}$^n$\par Mixte : x = (xI,xC)\end{minipage}\end{center}
+
+\section{Identifier les statuts}
+
+
+Une solution réalisable satisfait les contraintes et les domaines. Un optimum fini est une solution réalisable pour laquelle aucun autre point réalisable n’améliore Z. Un problème irréalisable ne possède aucun point admissible. Un problème est non borné en objectif si l’on peut améliorer Z sans limite dans le sens demandé. Attention : un domaine non borné peut avoir un optimum fini ; min x pour x$\ge$1, x entier, a pour optimum x=1. Une relaxation non bornée ne suffit pas à elle seule à déclarer le problème entier non borné.
+
+\section{Exemples binaires et mixtes}
+
+
+Pour sélectionner des projets, $x_j$$\in$\{0,1\} indique refus ou acceptation ; les coûts et les bénéfices se somment. Pour un modèle mixte, une quantité continue y peut être associée à une décision binaire x via 0$\le$y$\le$M x, où M est une capacité valide : x=0 impose y=0, x=1 autorise y jusqu’à M. Exemple complémentaire : max 3y$-$2x avec y$\le$4x, 0$\le$y$\le$3 et x binaire. Si x=0, Z=0 ; si x=1, y=3 donne Z=7. L’optimum est (x,y)=(1,3). Le choix d’un M trop grand affaiblit les relaxations.
+
+\newpage
+
+\section{Méthodes présentées dans le support}
+
+
+Les coupes planes ajoutent une inégalité valide pour tous les points entiers afin d’exclure une solution fractionnaire. Les coupes de Gomory sont un exemple cité par la professeure. Branch and Cut combine ces coupes avec l’arbre de séparation. Le prétraitement simplifie le modèle et les heuristiques (glouton, recherche locale, métaheuristiques) trouvent des candidats réalisables rapidement. Une heuristique seule n’offre généralement pas de preuve d’optimalité. Ces méthodes sont présentées comme contexte ; notre plateforme ne prétend pas implémenter un solveur Branch and Cut général.
+
+\section{Validation pratique et limites de calcul}
+
+
+Pour contrôler un résultat, recalculer Z et chaque membre gauche avec les coefficients de l’énoncé. Contrôler les domaines entiers, puis les bornes et le motif de terminaison. Des solutions distinctes peuvent atteindre la même valeur optimale. Exemple : max x+y avec x+y$\le$2 et x,y entiers non négatifs ; (0,2),(1,1),(2,0) sont trois optima. Le solveur accepte jusqu’à 50 variables et 50 contraintes initiales, mais le nombre de nœuds peut être très grand. Le support évoque aussi l’optimisation non linéaire ; celle-ci est hors du périmètre de notre moteur linéaire.
+
+\newpage
+
+\section{Exercices d’application}
+
+
+\subsection{Exercice 1}
+
+
+Classer : A) max x avec x$\ge$0 entier ; B) x entier et x=0,5 ; C) max x+y avec x+y$\le$2, x,y entiers non négatifs.
+
+\subsection{Exercice 2}
+
+
+Le problème min x avec x$\ge$1 entier est-il non borné ?
+
+\subsection{Exercice 3}
+
+
+Une machine est activée par $y\in\{0,1\}$ et produit $q\ge0$ continu, $q\le8y$. Maximiser $Z=3q-10y$. Comparer les deux choix binaires.
+
+\newpage
+
+\section{Corrigés détaillés}
+
+
+\subsection{Exercice 1}
+
+
+1. A : pour tout entier k$\ge$0, x=k est réalisable et Z=k. Il n’existe aucune borne supérieure finie.
+
+2. B : aucun entier ne vaut 0,5. Le domaine est vide.
+
+3. C : x+y$\le$2 donne une borne de 2, atteinte par les trois couples indiqués.
+
+4. Ne pas confondre l’existence de plusieurs optima et la non-bornitude de l’objectif.
+
+\subsection{Exercice 2}
+
+
+Son domaine est non borné, mais son objectif MIN a un optimum fini : x=1, Z=1.
+
+\subsection{Exercice 3}
+
+
+Si $y=0$, alors $q=0$ et $Z=0$. Si $y=1$, le coefficient positif de $q$ impose $q=8$ à l’optimum et $Z=14$. Le problème mixte a pour optimum $(y,q)=(1,8)$.
+
+\section*{Références bibliographiques}
+
+\addcontentsline{toc}{section}{Références bibliographiques}
+
+LESLOUS, UMMTO, M1 ISI, \textit{Chapitre 1 : Optimisation en nombres entiers}, pp. 1--11. Exercices complémentaires et corrections numériques : adaptation pédagogique de la plateforme.
+
+\end{document}

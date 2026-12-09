@@ -1,0 +1,54 @@
+/* Shared V27 public shell. No side navigation; all pages use the same header/footer. */
+body.dash.public-shell{--head:clamp(66px,5.1vw,88px);--foot:64px;--side:0px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--head) minmax(0,1fr) auto;height:100dvh;min-height:0;overflow:hidden;padding:0;background:#f8fbf9}
+body.dash.public-shell>.dash-header{grid-column:1;grid-row:1;display:flex;position:relative;inset:auto;justify-content:space-between;gap:clamp(10px,1.5vw,25px);padding:0 clamp(15px,2vw,34px);background:linear-gradient(112deg,#003a30,#08252b 46%,#06222a);height:var(--head);z-index:30}
+.public-shell .dash-brand{flex:0 0 auto;gap:10px}.public-shell .dash-brand img{width:clamp(36px,3.2vw,54px);height:clamp(36px,3.2vw,54px)}.public-shell .dash-brand b{font-size:clamp(20px,1.7vw,29px)}.public-shell .dash-brand small{font-size:clamp(11px,.9vw,15px)}
+.public-shell .head-wave{left:auto;right:8%;width:28%;opacity:.95}
+.public-shell .dash-navigation{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(3px,.7vw,12px);min-width:0;flex:1}
+.public-shell .top-link{display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;white-space:nowrap;font-size:clamp(13px,1.02vw,17px);padding:11px clamp(8px,.9vw,16px);border-radius:12px;min-height:43px;border:1px solid transparent;font-weight:600;text-decoration:none}
+.public-shell .top-link svg{width:23px;height:23px;flex:none}.public-shell .top-link.active{background:var(--active);border-color:#63d63b;box-shadow:0 4px 14px #008a2433}.public-shell .top-link:hover:not(.active){background:#ffffff19}.public-shell .top-link:focus-visible,.public-shell .mobile-toggle:focus-visible{outline:2px solid #a2f55a;outline-offset:3px}
+.public-shell .dash-controls{gap:12px;flex:none}.public-shell .mobile-toggle{display:none}.public-shell .mobile-toggle svg{width:23px;height:23px}
+body.dash.public-shell>.dash-main,body.dash.public-shell.dash-course>.dash-main{grid-column:1;grid-row:2;width:100%;min-width:0;margin:0;border-radius:0;height:100%;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:clamp(12px,1.35vw,24px) clamp(14px,2.25vw,40px);gap:14px;background:#f8fbf9}
+body.dash.public-shell>.dash-footer{grid-column:1;grid-row:3;position:relative;inset:auto;min-height:var(--foot);height:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:12px clamp(15px,2vw,34px);gap:10px;color:#fff;background:linear-gradient(110deg,#06252d,#003e32 65%,#06252d);isolation:isolate;overflow:hidden}
+.public-shell .dash-footer:after{display:block;content:'';position:absolute;right:-70px;bottom:-63px;width:190px;height:95px;border:8px solid #55d319;border-radius:50%;transform:rotate(-22deg);z-index:-1;pointer-events:none}.public-shell .footer-brand em{color:#8aef14;font-style:normal}.public-shell .dash-footer .footer-tag{white-space:normal}.public-shell .dash-footer nav{flex-wrap:wrap}.public-shell .dash-footer nav a:first-child{display:flex}
+.public-shell .home-step{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:0 .2rem}.public-shell .dash-steps ol{grid-template-columns:repeat(6,minmax(0,1fr))}.public-shell .dash-steps ol:before{left:8.33%;right:8.33%}
+@media(min-width:1101px){.public-shell[data-page=home] .dash-hero{min-height:300px;height:auto;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr)}.public-shell[data-page=home] .dash-hero-copy{max-width:none}.public-shell[data-page=home] .hero-tree svg{max-height:280px}.public-shell[data-page=home] .dash-mid{grid-template-columns:1.08fr 1fr}}
+@media(max-width:1180px){.public-shell .mobile-toggle{display:grid;place-items:center;padding:7px}.public-shell .dash-navigation{display:none;position:absolute;top:100%;left:0;right:0;background:#07352f;padding:10px 16px;box-shadow:0 10px 20px #062c2633;flex-wrap:wrap;justify-content:flex-start}.public-shell .dash-navigation.open{display:flex}.public-shell .top-link{flex:1 1 145px;justify-content:flex-start}.public-shell .head-wave{right:15%}}
+@media(max-width:800px){html:has(body.public-shell){height:auto;overflow:auto}body.dash.public-shell{--head:62px;--foot:0px;display:flex;flex-direction:column;height:auto;min-height:100dvh;overflow:visible}body.dash.public-shell>.dash-header{position:sticky;top:0;flex:none;padding:0 10px;gap:7px}.public-shell .dash-brand{gap:6px}.public-shell .dash-brand img{width:32px;height:32px}.public-shell .dash-brand b{font-size:17px}.public-shell .dash-brand small{display:none}.public-shell .dash-controls{gap:6px}.public-shell .dash-controls .dash-language summary{min-width:0;padding:5px 6px}.public-shell .dash-language img{width:17px;height:12px}.public-shell .dash-controls details+details{padding-left:5px}.public-shell .dash-notice summary>svg{width:21px;height:21px}.public-shell .head-wave{display:none}body.dash.public-shell>.dash-main,body.dash.public-shell.dash-course>.dash-main{height:auto;min-height:0;overflow:visible;flex:1;padding:11px;scrollbar-gutter:auto}.public-shell .dash-footer{justify-content:center!important}.public-shell .dash-footer .footer-tag{display:none}.public-shell .dash-steps ol{grid-template-columns:1fr;gap:10px}.public-shell .dash-steps ol:before{left:1.4rem;right:auto}.public-shell .home-step{display:grid;grid-template-columns:2.9rem 1fr;column-gap:.8rem;justify-items:start;text-align:left}.public-shell .home-step small{grid-column:2}.public-shell .notice-pop{min-width:min(18rem,85vw);right:-30px}}
+@media(max-width:370px){.public-shell .dash-brand b{font-size:15px}.public-shell .dash-brand img{width:26px;height:26px}.public-shell .dash-controls{gap:3px}.public-shell .dash-notice summary{padding:2px}.public-shell .mobile-toggle{padding:5px}}
+@media print{body.dash.public-shell{display:block;height:auto;overflow:visible}body.dash.public-shell>.dash-header,body.dash.public-shell>.dash-footer{display:none!important}body.dash.public-shell>.dash-main{height:auto;overflow:visible;padding:0}}
+
+/* V27.3 — normal document flow on all screens. No fixed or sticky shell. */
+@media screen {
+  html:has(body.dash.public-shell) { height:auto; min-height:100%; overflow:visible; }
+  body.dash.public-shell {
+    display:flex; flex-direction:column; align-items:stretch;
+    width:100%; height:auto; min-height:100vh; min-height:100dvh;
+    margin:0; padding:0; overflow:visible;
+  }
+  body.dash.public-shell>.dash-header,
+  body.dash.public-shell>.dash-footer {
+    position:relative; inset:auto; flex:0 0 auto;
+    min-width:0; align-self:stretch;
+  }
+  body.dash.public-shell>.dash-main,
+  body.dash.public-shell.dash-course>.dash-main {
+    flex:1 0 auto; width:100%; min-width:0; height:auto;
+    min-height:0; max-height:none; overflow:visible;
+    overscroll-behavior:auto; scrollbar-gutter:auto; align-self:stretch;
+  }
+  body.dash.public-shell>.dash-main>* { flex-shrink:0; }
+}
+@media screen and (max-width:800px) {
+  body.dash.public-shell>.dash-footer { padding:8px 10px; gap:5px 12px; min-height:54px; }
+  body.dash.public-shell>.dash-footer nav { justify-content:center; gap:6px 10px; }
+  body.dash.public-shell>.dash-footer small { text-align:center; font-size:11px; white-space:normal; }
+}
+
+/* V27.4 — isolate the common footer from legacy site.css decorations. */
+body.dash.public-shell > .dash-footer::before {
+  content:none; display:none; position:static; inset:auto;
+  width:auto; height:auto; background:none; clip-path:none;
+}
+body.dash.public-shell > .dash-footer::after {
+  top:auto; left:auto; background:transparent; clip-path:none;
+}

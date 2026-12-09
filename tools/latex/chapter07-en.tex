@@ -1,0 +1,136 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=14pt,headsep=9pt,footskip=19pt]{geometry}
+\usepackage{xcolor,amsmath,booktabs,array,enumitem,titlesec,fancyhdr,lastpage,tikz,hyperref}
+\definecolor{navy}{HTML}{162B44}\definecolor{accent}{HTML}{007A3B}\definecolor{pale}{HTML}{F2F4F3}\definecolor{rulegray}{HTML}{C4CCD2}
+\hypersetup{hidelinks,pdftitle={DFS, BFS and BEST strategies},pdfauthor={Branch and Bound}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt,topsep=4pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{16.2}{19}\selectfont}{\thesection.}{.65em}{}[\vspace{3pt}\titlerule]
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\fontsize{13.5}{16}\selectfont}{\thesubsection.}{.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{10.3}{12}\selectfont BRANCH AND BOUND\quad |\quad Operations research}
+\fancyhead[R]{\sffamily\fontsize{10.3}{12}\selectfont Integer optimization}
+\fancyfoot[L]{\sffamily\fontsize{10.3}{12}\selectfont Chapter 07\quad |\quad Course material}
+\fancyfoot[R]{\sffamily\fontsize{10.3}{12}\selectfont Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{.5pt}\renewcommand{\footrulewidth}{.5pt}
+\newcommand{\note}[2]{\par\smallskip\noindent\fcolorbox{rulegray}{pale}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textsf{\textbf{\color{navy}#1.}} #2}}\par\smallskip}
+\newcommand{\model}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\newcommand{\cover}{\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt]
+\begin{scope}[shift={(current page.north west)}]
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{16.2}{19}\selectfont,text=navy] at (65.2,66) {BRANCH AND \textcolor{accent}{BOUND}};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont] at (530.1,71) {TEACHING MATERIAL};
+\draw[navy,line width=.65pt] (65.2,111)--(530.1,111);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.5}{16}\selectfont,text=accent] at (65.2,118) {OPERATIONS RESEARCH};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{45}{52}\selectfont,text=navy] at (65.2,264) {Chapter 07};
+\node[anchor=north west,inner sep=0pt,text width=465pt,font=\sffamily\bfseries\fontsize{23.4}{28}\selectfont,text=navy] at (65.2,339) {DFS, BFS and BEST strategies};
+\draw[accent,line width=1.4pt] (65.2,405)--(150,405);
+\node[anchor=north west,inner sep=0pt,font=\fontsize{14.3}{17}\selectfont] at (65.2,440) {Course, methods and worked practice exercises};
+\draw[rulegray,fill=pale,line width=.5pt] (65.2,500) rectangle (530.1,568);
+\node[font=\fontsize{14.3}{17}\selectfont] at (297.6,534) {$\displaystyle \operatorname{opt} Z=\sum_{j=1}^n c_jx_j,\qquad x_j\in\mathbb{Z}_+$};
+\node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (65.2,739) {INTEGER OPTIMIZATION COLLECTION};
+\node[anchor=north east,inner sep=0pt,font=\sffamily\fontsize{10.3}{12}\selectfont,text=navy] at (530.1,739) {CHAPTER 07 / 9};
+\draw[navy,line width=.65pt] (65.2,774)--(530.1,774);
+\end{scope}\end{tikzpicture}\null\newpage}
+
+\begin{document}\cover
+
+\tableofcontents
+
+\vspace{12pt}
+
+\note{Common convention}{Solver variables are nonnegative. LB and UB bracket the optimum.}
+
+\newpage
+
+\section{Objectives and fundamental concepts}
+
+
+Node selection changes tree traversal, resource consumption and the speed at which solutions are found.
+
+
+
+Compare strategies without confusing visit order with correctness.
+
+\begin{center}\begin{minipage}{.9\linewidth}\centering DFS: stack (LIFO)\par BFS: queue (FIFO)\par BEST: best available bound\end{minipage}\end{center}
+
+\section{DFS: depth-first search}
+
+
+A stack stores active nodes: last in, first out (LIFO). If P2 is pushed then P1, P1 is processed first; its children can be processed immediately. With an appropriate child insertion order, the visit sequence is P0,P1,P3,P4,P2. This strategy may limit memory and quickly discover a deep solution. It may also spend much time on an unpromising branch.
+
+\section{BFS: breadth-first search}
+
+
+A queue processes the first added node first (FIFO). For P0, then P1 and P2, then P3 and P4 from P1, the visit sequence is P0,P1,P2,P3,P4. BFS explores successive levels. Stored nodes can grow substantially when the tree is wide. Sibling generation order determines their visit order.
+
+\newpage
+
+\section{BEST: best available bound}
+
+
+In MAX, select the highest available upper bound; in MIN, select the lowest available lower bound. If A,B,C have MAX bounds 24,27,25, BEST selects B. A bound inherited from a parent remains optimistic but may be less precise than a solved relaxation. Priority is not the node’s best integer solution, which may not yet be known. For ties use a stable rule, such as insertion order.
+
+\section{Comparing on the same problem}
+
+
+All three strategies use the same integrality and pruning tests; only their priorities differ. For a fair comparison, use identical coefficients, tolerances, limits and heuristics, then record node count, elapsed time, incumbent, final bounds and status. An interrupted result must not be compared as a certified optimum. No traversal dominates every other: problem structure determines performance.
+
+\newpage
+
+\section{Practice exercises}
+
+
+\subsection{Exercise 1}
+
+
+Active nodes A, B, C were inserted in that order, at depths 1, 2, 2 with upper bounds 14, 16, 15. Which node is selected in MAX?
+
+\subsection{Exercise 2}
+
+
+If the same values are lower bounds in MIN, which node does BEST select?
+
+\subsection{Exercise 3}
+
+
+The root creates A then B, and A creates C then D; children are inserted in this order. Give DFS (stack) and BFS (queue) without pruning.
+
+\newpage
+
+\section{Worked solutions}
+
+
+\subsection{Exercise 1}
+
+
+1. Read insertion order A,B,C.
+
+2. BFS extracts A, the oldest.
+
+3. DFS extracts C, the last pushed.
+
+4. BEST in MAX extracts B because 16 is the best upper bound.
+
+\subsection{Exercise 2}
+
+
+A, whose lower bound 14 is the smallest. Do not automatically select the largest numerical bound.
+
+\subsection{Exercise 3}
+
+
+DFS with LIFO stack: root, B, A, D, C. BFS: root, A, B, C, D. The final optimum is independent of order when exact search completes; explored nodes can differ with the incumbent.
+
+\section*{References}
+
+\addcontentsline{toc}{section}{References}
+
+LESLOUS, UMMTO, M1 ISI, \textit{Chapitre 1 : Optimisation en nombres entiers}, pp. 1--11. Additional exercises and numerical corrections: pedagogical adaptation by the platform.
+
+\end{document}
