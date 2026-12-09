@@ -11,3 +11,9 @@ _EXERCISE_GUIDANCE = [('x1, x2, x3 indiquent la sélection des projets A, B et C
 for _exercise, (_fr, _en, _qfr, _qen) in zip(EXERCICES, _EXERCISE_GUIDANCE):
     _exercise['guidance'] = {'fr': _fr, 'en': _en}
     _exercise['question'] = {'fr': _qfr, 'en': _qen}
+
+
+# Independently verified reference solutions for guided practice; no runtime SciPy dependency.
+_REFERENCE = [{'x': [0, 1.0, 1.0], 'z': 10.0, 'relax': [1.0, 0.5, 0], 'bound': 11.0}, {'x': [0, 5.0], 'z': 5.0, 'relax': [0, 5.0], 'bound': 5.0}, {'x': [2.0, 0], 'z': 2.0, 'relax': [2.5, 0], 'bound': 2.5}, {'x': [1.0, 2.5], 'z': 8.0, 'relax': [1.333333333, 2.333333333], 'bound': 8.666666667}, {'x': [3.0, 2.0], 'z': 23.0, 'relax': [3.75, 1.25], 'bound': 23.75}, {'x': [2.0, 0], 'z': 2.0, 'relax': [1.5, 0], 'bound': 1.5}, {'x': [2.0, 1.0, 2.0], 'z': 27.0, 'relax': [2.5, 0, 2.5], 'bound': 27.5}, {'x': [3.0, 2.0], 'z': 23.0, 'relax': [3.75, 1.25], 'bound': 23.75}, {'x': [2.0, 0], 'z': 2.0, 'relax': [2.0, 0], 'bound': 2.0}, {'x': [3.0, 1.0], 'z': 25.0, 'relax': [3.666666667, 0], 'bound': 25.666666667}, {'x': [3.0, 0], 'z': 15.0, 'relax': [2.75, 0], 'bound': 13.75}, {'x': [0, 1.0, 1.0], 'z': 12.0, 'relax': [0.166666667, 1.0, 1.0], 'bound': 13.5}, {'x': [5.0, 2.0], 'z': 25.0, 'relax': [5.0, 2.0], 'bound': 25.0}, {'x': [4.0, 2.0], 'z': 28.0, 'relax': [4.0, 2.0], 'bound': 28.0}, {'x': [1.0, 4.0], 'z': 26.0, 'relax': [1.857142857, 2.714285714], 'bound': 24.714285714}, {'x': [1.0, 1.0, 0, 0], 'z': 21.0, 'relax': [1.0, 1.0, 0, 0], 'bound': 21.0}, {'x': [1.0, 3.0, 2.0], 'z': 42.0, 'relax': [3.0, 2.5, 0], 'bound': 44.5}, {'x': [0, 1.0, 1.0, 0], 'z': 6.0, 'relax': [0, 1.0, 1.0, 0], 'bound': 6.0}, {'x': [3.0, 1.0, 0, 4.0], 'z': 46.0, 'relax': [3.2, 0, 0, 5.4], 'bound': 47.2}, {'x': [1.0, 0, 1.0, 1.0, 0], 'z': 31.0, 'relax': [1.0, 0, 1.0, 1.0, 0], 'bound': 31.0}]
+for _exercise, _reference in zip(EXERCICES, _REFERENCE):
+    _exercise["reference"] = _reference
